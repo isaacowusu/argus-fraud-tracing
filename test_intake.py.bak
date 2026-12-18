@@ -1,0 +1,238 @@
+"""
+Concurrency and migration tests for the shared intake service.
+
+Uses a temp DB; runs migrations against a copy of an old-schema DB; verifies
+next_case_id is race-free; verifies create_case raises on duplicate id.
+"""
+import json
+import os
+import sqlite3
+import tempfile
+import threading
+from datetime import datetime, timedelta
+
+import pytest
+
+FIXED = datetime.now().replace(microsecond=0) - timedelta(minutes=44)
+os.environ["ARGUS_FIXED_NOW"] = FIXED.isoformat()
+os.environ.setdefault("SECRET_KEY", "test-secret")
+os.environ.setdefault("ARGUS_DEMO_MODE", "0")  # keep demo user seeding out of this file
+
+_tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
+_tmp.close()
+os.environ["ARGUS_DB"] = _tmp.name
+
+import db
+import intake
+import auth  # noqa: F401 (imported by db.init_db when DEMO_MODE=1)
+
+
+@pytest.fixture(autouse=True)
+def fresh_db():
+    if os.path.exists(db.DB_PATH):
+        os.remove(db.DB_PATH)
+    db.init_db()
+    yield
+
+
+# ---------------------------------------------------------------------------
+# counter and create_case
+# ---------------------------------------------------------------------------
+def test_next_case_id_monotonic():
+    conn = db.connect()
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        a = db.next_case_id(conn)
+        b = db.next_case_id(conn)
+        c = db.next_case_id(conn)
+        conn.commit()
+    finally:
+        conn.close()
+    assert (a, b, c) == ("CASE-0001", "CASE-0002", "CASE-0003")
+
+
+def test_create_case_raises_on_duplicate():
+    conn = db.connect()
+    try:
+        with conn:
+            cid = db.next_case_id(conn)
+            case = _minimal_case(cid)
+            db.create_case(conn, case)
+        # second insert with the same id must raise
+        with pytest.raises(sqlite3.IntegrityError):
+            with conn:
+                db.create_case(conn, case)
+    finally:
+        conn.close()
+
+
+def test_concurrent_intake_no_collisions():
+    """20 threads creating cases across the channels → 20 unique ids."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    def one(_i):
+        conn = db.connect()
+        try:
+            conn.execute("BEGIN IMMEDIATE")
+            case = intake.create_case_from_report(
+                conn,
+                source="staff",
+                victim_account="2061010000001",
+                reported_amount="4800",
+                opened_by=f"tester{_i}",
+            )
+            conn.commit()
+            return case["case_id"]
+        except Exception as e:
+            conn.rollback()
+            raise e
+        finally:
+            conn.close()
+
+    with ThreadPoolExecutor(max_workers=20) as pool:
+        ids = list(pool.map(one, range(20)))
+
+    assert len(set(ids)) == 20, f"duplicate case ids: {ids}"
+    conn = db.connect()
+    rows = conn.execute("SELECT COUNT(*) c FROM cases").fetchone()
+    conn.close()
+    assert rows["c"] == 20
+
+
+# ---------------------------------------------------------------------------
+# migration
+# ---------------------------------------------------------------------------
+OLD_SCHEMA = """
+CREATE TABLE users (
+  username TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  role TEXT NOT NULL CHECK (role IN ('analyst','supervisor','auditor')),
+  password_hash TEXT NOT NULL
+);
+CREATE TABLE cases (
+  case_id TEXT PRIMARY KEY,
+  status TEXT NOT NULL,
+  opened_at TEXT NOT NULL,
+  closed_at TEXT,
+  victim_account TEXT NOT NULL,
+  branch_code TEXT NOT NULL,
+  seeded INTEGER NOT NULL DEFAULT 0,
+  payload_json TEXT NOT NULL
+);
+CREATE TABLE holds (
+  account_id TEXT NOT NULL, case_id TEXT NOT NULL, hold_amount REAL NOT NULL,
+  type TEXT NOT NULL DEFAULT 'freeze', status TEXT NOT NULL DEFAULT 'requested',
+  requested_by TEXT, requested_at TEXT, approved_by TEXT, approved_at TEXT,
+  lifted_by TEXT, lifted_at TEXT, lift_reason TEXT, reason TEXT,
+  PRIMARY KEY (account_id, case_id)
+);
+CREATE TABLE audit_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT NOT NULL, username TEXT,
+  role TEXT, action TEXT NOT NULL, case_id TEXT, account_id TEXT, detail TEXT
+);
+"""
+
+
+def _old_payload(case_id, account_id, amount_check="exact"):
+    return {
+        "case_id": case_id,
+        "status": "Open",
+        "opened_at": "2025-01-01T00:00:00",
+        "victim": {
+            "account_id": account_id,
+            "display_number": f"{account_id[:3]}-{account_id[3:6]}-{account_id[6:]}",
+            "name": "Old Victim",
+            "branch_name": "Nkawkaw",
+            "class_name": "Savings",
+        },
+        "nodes": [],
+        "edges": [],
+        "summary": {"disputed_amount": 100.0, "held_in_gcb": 0.0,
+                    "freezable_amount": 0.0, "escalation_only_amount": 0.0,
+                    "secured_amount": 0.0, "exited_gcb": 0.0,
+                    "minutes_since_first_transfer": 0},
+        "timeline": [],
+        "amount_check": amount_check,
+    }
+
+
+def test_migration_idempotent_and_preserves():
+    # Build an old-schema DB in a temp file
+    with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as t:
+        old_path = t.name
+    os.environ["ARGUS_DB"] = old_path
+    # reimport db so it picks up the new path
+    import importlib
+    importlib.reload(db)
+
+    conn = db.connect()
+    conn.executescript(OLD_SCHEMA)
+    conn.execute(
+        "INSERT INTO users (username, name, role, password_hash) "
+        "VALUES ('analyst1', 'Ama Analyst', 'analyst', 'x')"
+    )
+    conn.execute(
+        "INSERT INTO cases (case_id, status, opened_at, victim_account,"
+        " branch_code, seeded, payload_json) "
+        "VALUES ('CASE-0007','Open','2025-01-01T00:00:00','2061010000001',"
+        " '206', 0, ?)",
+        (json.dumps(_old_payload("CASE-0007", "2061010000001")),),
+    )
+    conn.commit()
+    conn.close()
+
+    # First migration
+    conn = db.connect()
+    db.migrate(conn)
+    conn.close()
+
+    # Second migration — must be a no-op
+    conn = db.connect()
+    db.migrate(conn)
+    conn.close()
+
+    conn = db.connect()
+    try:
+        cols = {r["name"] for r in conn.execute("PRAGMA table_info(cases)")}
+        assert "source" in cols and "reporting_branch" in cols
+        ucols = {r["name"] for r in conn.execute("PRAGMA table_info(users)")}
+        assert "branch_code" in ucols
+        ctr = conn.execute("SELECT value FROM counters WHERE name='case'").fetchone()
+        assert ctr["value"] >= 7
+        # users preserved
+        row = conn.execute("SELECT * FROM users WHERE username='analyst1'").fetchone()
+        assert row and row["role"] == "analyst"
+        # payloads normalised
+        p = json.loads(conn.execute(
+            "SELECT payload_json FROM cases WHERE case_id='CASE-0007'"
+        ).fetchone()["payload_json"])
+        assert "-" not in p["victim"]["display_number"]
+        assert isinstance(p["amount_check"], dict)
+        assert p["amount_check"]["status"] == "exact"
+    finally:
+        conn.close()
+
+
+# ---------------------------------------------------------------------------
+# helpers
+# ---------------------------------------------------------------------------
+def _minimal_case(case_id):
+    return {
+        "case_id": case_id,
+        "status": "Open",
+        "opened_at": "2025-01-01T00:00:00",
+        "victim": {
+            "account_id": "2061010000001",
+            "display_number": "2061010000001",
+            "name": "Tester",
+            "branch_name": "Nkawkaw",
+            "class_name": "Savings",
+        },
+        "nodes": [],
+        "edges": [],
+        "summary": {"disputed_amount": 100.0, "held_in_gcb": 0.0,
+                    "freezable_amount": 0.0, "escalation_only_amount": 0.0,
+                    "secured_amount": 0.0, "exited_gcb": 0.0,
+                    "minutes_since_first_transfer": 0},
+        "timeline": [],
+    }

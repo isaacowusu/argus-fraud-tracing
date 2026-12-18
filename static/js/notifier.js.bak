@@ -1,0 +1,79 @@
+// notifier.js — polling toast for new USSD / branch reports.
+// Started from index.html for analyst, supervisor and auditor.
+import { toast } from "./api.js";
+
+let timer = null;
+let lastSeenCaseId = null;
+let stopped = false;
+
+const POLL_MS = 5000;
+
+export function startNotifier() {
+  if (timer) return;
+  stopped = false;
+  // Prime: fetch the current `latest` so we only notify about cases that
+  // arrive *after* this session started.
+  fetchLatest().then((latest) => {
+    lastSeenCaseId = latest || null;
+    timer = setInterval(poll, POLL_MS);
+  }).catch(() => {
+    timer = setInterval(poll, POLL_MS);
+  });
+}
+
+export function stopNotifier() {
+  stopped = true;
+  if (timer) clearInterval(timer);
+  timer = null;
+}
+
+async function fetchLatest() {
+  const url = `/api/cases/new`;
+  const res = await fetch(url, { credentials: "same-origin",
+    headers: { "Accept": "application/json" } });
+  if (!res.ok) throw new Error("poll " + res.status);
+  const data = await res.json();
+  return data.latest || null;
+}
+
+async function poll() {
+  if (stopped) return;
+  try {
+    const url = `/api/cases/new?after=${encodeURIComponent(lastSeenCaseId || "")}`;
+    const res = await fetch(url, { credentials: "same-origin",
+      headers: { "Accept": "application/json" } });
+    if (res.status === 401) { stopNotifier(); return; }
+    if (!res.ok) return;
+    const data = await res.json();
+    const items = data.items || [];
+    for (const it of items) {
+      const line = formatToast(it);
+      const caseId = it.case_id;
+      toast(line, it.source === "branch" ? "warn" : "ok", {
+        duration: 8000,
+        onClick: () => {
+          window.location.hash = `#war-room?case=${encodeURIComponent(caseId)}`;
+        },
+      });
+    }
+    if (data.latest) lastSeenCaseId = data.latest;
+  } catch (_e) { /* network hiccup — try again next tick */ }
+}
+
+function formatToast(it) {
+  const amount = it.reported_amount != null
+    ? "GHS " + Number(it.reported_amount).toLocaleString(undefined,
+        { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+    : "no amount";
+  const amtCheck = it.amount_check_status
+    ? ` · ${it.amount_check_status}`
+    : "";
+  if (it.source === "branch") {
+    const br = it.reporting_branch_name || "branch";
+    return `New branch report: ${it.case_id} — ${br} — ${amount}${amtCheck}`;
+  }
+  if (it.source === "ussd") {
+    return `New USSD report: ${it.case_id} — ${amount}${amtCheck}`;
+  }
+  return `New case: ${it.case_id}`;
+}

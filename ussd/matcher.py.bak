@@ -1,0 +1,129 @@
+"""
+Amount matching over the victim's own outgoing transfers.
+
+Public function:
+    match_disputed_transfers(victim_account, reported_amount, as_of,
+                             lookback_hours=72)
+        -> {
+            "status": "exact" | "combination" | "none",
+            "tx_ids": [...],
+            "matched_total": float,
+            "difference": float,
+        }
+
+Rules:
+  * candidates are the victim's outgoing transfers in the last `lookback_hours`
+    (default 72h), ending at `as_of`
+  * "exact"       -> a single transfer equals the reported amount to the pesewa
+  * "combination" -> up to 3 transfers sum to the reported amount to the pesewa
+  * "none"        -> otherwise
+
+Read-only. Loads the same data/*.json files that trace_engine uses. Does not
+create cases, does not write anything.
+"""
+import json
+from datetime import datetime, timedelta
+
+from config import LOOKBACK_HOURS
+
+DATA = "data"
+
+
+# ---------------------------------------------------------------------------
+# internal
+# ---------------------------------------------------------------------------
+def _load_tx():
+    """Return every transaction in data/transactions.json. Never cached — the
+    mock data is regenerated on every app start, so a stale cache would be
+    worse than re-reading a small JSON file."""
+    with open(f"{DATA}/transactions.json") as f:
+        return json.load(f)
+
+
+def _dt(iso):
+    return datetime.fromisoformat(iso)
+
+
+def _round2(x):
+    return round(float(x), 2)
+
+
+# ---------------------------------------------------------------------------
+# public entry point
+# ---------------------------------------------------------------------------
+def match_disputed_transfers(victim_account, reported_amount, as_of,
+                             lookback_hours=LOOKBACK_HOURS):
+    """
+    Find which of the victim's own outgoing transfers (or a small combination
+    of them) matches the amount the customer reported as lost.
+
+    All comparisons are to the pesewa (2 decimal places). Never raises for
+    well-formed inputs; a bad amount raises ValueError only via float().
+    """
+    reported_amount = _round2(reported_amount)
+    start = as_of - timedelta(hours=lookback_hours)
+
+    # Filter to the victim's outgoing transfers inside the window.
+    candidates = [
+        t for t in _load_tx()
+        if t.get("from") == victim_account
+        and start <= _dt(t["timestamp"]) <= as_of
+    ]
+
+    # Newest first, so that if two transfers share a timestamp the more recent
+    # ordering is the one a human would expect.
+    candidates.sort(key=lambda t: t["timestamp"], reverse=True)
+
+    # ------------------------------------------------------------------
+    # 1. exact
+    # ------------------------------------------------------------------
+    for t in candidates:
+        if _round2(t["amount"]) == reported_amount:
+            return {
+                "status": "exact",
+                "tx_ids": [t["id"]],
+                "matched_total": reported_amount,
+                "difference": 0.0,
+            }
+
+    # ------------------------------------------------------------------
+    # 2. combination of 2 or 3
+    # ------------------------------------------------------------------
+    n = len(candidates)
+    for i in range(n):
+        ai = _round2(candidates[i]["amount"])
+        for j in range(i + 1, n):
+            aj = _round2(candidates[j]["amount"])
+            s2 = _round2(ai + aj)
+            if s2 == reported_amount:
+                return {
+                    "status": "combination",
+                    "tx_ids": [candidates[i]["id"], candidates[j]["id"]],
+                    "matched_total": s2,
+                    "difference": 0.0,
+                }
+            # 3-element combinations
+            for k in range(j + 1, n):
+                ak = _round2(candidates[k]["amount"])
+                s3 = _round2(s2 + ak)
+                if s3 == reported_amount:
+                    return {
+                        "status": "combination",
+                        "tx_ids": [
+                            candidates[i]["id"],
+                            candidates[j]["id"],
+                            candidates[k]["id"],
+                        ],
+                        "matched_total": s3,
+                        "difference": 0.0,
+                    }
+
+    # ------------------------------------------------------------------
+    # 3. none
+    # ------------------------------------------------------------------
+    return {
+        "status": "none",
+        "tx_ids": [],
+        "matched_total": 0.0,
+        "difference": reported_amount,
+    }

@@ -1,0 +1,272 @@
+[
+  {
+    "account_id": "2061010000001",
+    "name": "Ama Boateng",
+    "type": "personal",
+    "branch_code": "206",
+    "class_code": "101",
+    "opened": "2019-03-11",
+    "ghana_card": "GHA-010000001-7",
+    "account_balance_before_hold": 242239.4
+  },
+  {
+    "account_id": "2011010000002",
+    "name": "Kojo Mensah",
+    "type": "personal",
+    "branch_code": "201",
+    "class_code": "101",
+    "opened": "2026-12-10",
+    "ghana_card": "GHA-010000002-5",
+    "account_balance_before_hold": 70858.67
+  },
+  {
+    "account_id": "2171410000003",
+    "name": "Yaw Darko Ent.",
+    "type": "business",
+    "branch_code": "217",
+    "class_code": "141",
+    "opened": "2018-01-15",
+    "ghana_card": "GHA-410000003-5",
+    "account_balance_before_hold": 214016.3
+  },
+  {
+    "account_id": "2011010000004",
+    "name": "GH-MoMo Cashout Agt",
+    "type": "personal",
+    "branch_code": "201",
+    "class_code": "101",
+    "opened": "2026-10-14",
+    "ghana_card": "GHA-010000004-1",
+    "account_balance_before_hold": 136559.26
+  },
+  {
+    "account_id": "2061010000010",
+    "name": "Nana Yeboah",
+    "type": "personal",
+    "branch_code": "206",
+    "class_code": "101",
+    "opened": "2014-02-28",
+    "ghana_card": "GHA-010000010-8",
+    "account_balance_before_hold": 108590.98
+  },
+  {
+    "account_id": "1071010000011",
+    "name": "Kwesi Appiah",
+    "type": "personal",
+    "branch_code": "107",
+    "class_code": "101",
+    "opened": "2026-11-27",
+    "ghana_card": "GHA-010000011-6",
+    "account_balance_before_hold": 79273.51
+  },
+  {
+    "account_id": "2061410000012",
+    "name": "Adom Wholesale Ltd",
+    "type": "business",
+    "branch_code": "206",
+    "class_code": "141",
+    "opened": "2021-06-01",
+    "ghana_card": "GHA-410000012-6",
+    "account_balance_before_hold": 99001.84
+  },
+  {
+    "account_id": "2061410000013",
+    "name": "Adom Supplier Co",
+    "type": "business",
+    "branch_code": "206",
+    "class_code": "141",
+    "opened": "2020-02-10",
+    "ghana_card": "GHA-410000013-4",
+    "account_balance_before_hold": 200005.41
+  },
+  {
+    "account_id": "2061010028105",
+    "name": "Kofi Structured",
+    "type": "personal",
+    "branch_code": "206",
+    "class_code": "101",
+    "opened": "2018-07-12",
+    "ghana_card": "GHA-010028105-4",
+    "account_balance_before_hold": 52371.92
+  },
+  {
+    "account_id": "2011010010001",
+    "name": "Mule A (structured)",
+    "type": "personal",
+    "branch_code": "201",
+    "class_code": "101",
+    "opened": "2026-12-06",
+    "ghana_card": "GHA-010010001-5",
+    "account_balance_before_hold": 228653.76
+  },
+  {
+    "account_id": "2061410010002",
+    "name": "Mule B (structured)",
+    "type": "business",
+    "branch_code": "206",
+    "class_code": "141",
+    "opened": "2026-12-13",
+    "ghana_card": "GHA-410010002-5",
+    "account_balance_before_hold": 220045.36
+  },
+  {
+    "account_id": "1071010010003",
+    "name": "Mule C (structured)",
+    "type": "personal",
+    "branch_code": "107",
+    "class_code": "101",
+    "opened": "2026-12-15",
+    "ghana_card": "GHA-010010003-1",
+    "account_balance_before_hold": 215830.48
+  },
+  {
+    "account_id": "2171410010004",
+    "name": "Mule D (structured)",
+    "type": "business",
+    "branch_code": "217",
+    "class_code": "141",
+    "opened": "2026-11-07",
+    "ghana_card": "GHA-410010004-1",
+    "account_balance_before_hold": 41043.27
+  },
+  {
+    "account_id": "2061010000020",
+    "name": "Efua Owusu",
+    "type": "personal",
+    "branch_code": "206",
+    "class_code": "101",
+    "opened": "2015-05-20",
+    "ghana_card": "GHA-010000020-7",
+    "account_balance_before_hold": 180061.45
+  },
+  {
+    "account_id": "2171010000021",
+    "name": "Kwame Asante",
+    "type": "personal",
+    "branch_code": "217",
+    "class_code": "101",
+    "opened": "2017-11-02",
+    "ghana_card": "GHA-010000021-5",
+    "account_balance_before_hold": 67667.18
+  },
+  {
+    "account_id": "2011010000022",
+    "name": "Abena Serwaa",
+    "type": "personal",
+    "branch_code": "201",
+    "class_code": "101",
+    "opened": "2020-07-19",
+    "ghana_card": "GHA-010000022-3",
+    "account_balance_before_hold": 43589.96
+  },
+  {
+    "account_id": "2061010000023",
+    "name": "Akosua Pokuaa",
+    "type": "personal",
+    "branch_code": "206",
+    "class_code": "101",
+    "opened": "2022-09-09",
+    "ghana_card": "GHA-010000023-1",
+    "account_balance_before_hold": 113813.36
+  },
+  {
+    "account_id": "1071010000024",
+    "name": "Esi Appiah",
+    "type": "personal",
+    "branch_code": "107",
+    "class_code": "101",
+    "opened": "2018-04-12",
+    "ghana_card": "GHA-010000024-9",
+    "account_balance_before_hold": 192195.3
+  },
+  {
+    "account_id": "2221010000025",
+    "name": "Kofi Adjei",
+    "type": "personal",
+    "branch_code": "222",
+    "class_code": "101",
+    "opened": "2016-08-30",
+    "ghana_card": "GHA-010000025-6",
+    "account_balance_before_hold": 37997.21
+  },
+  {
+    "account_id": "1071010000026",
+    "name": "Maame Dede",
+    "type": "personal",
+    "branch_code": "107",
+    "class_code": "101",
+    "opened": "2021-01-25",
+    "ghana_card": "GHA-010000026-4",
+    "account_balance_before_hold": 167651.19
+  },
+  {
+    "account_id": "2221010000027",
+    "name": "Yaa Frimpong",
+    "type": "personal",
+    "branch_code": "222",
+    "class_code": "101",
+    "opened": "2023-03-14",
+    "ghana_card": "GHA-010000027-2",
+    "account_balance_before_hold": 13596.54
+  },
+  {
+    "account_id": "2061410000028",
+    "name": "Adom Regular Customer Ltd",
+    "type": "business",
+    "branch_code": "206",
+    "class_code": "141",
+    "opened": "2019-09-09",
+    "ghana_card": "GHA-410000028-2",
+    "account_balance_before_hold": 102235.46
+  },
+  {
+    "account_id": "2061410000029",
+    "name": "Adom Supplier Buyer Ltd",
+    "type": "business",
+    "branch_code": "206",
+    "class_code": "141",
+    "opened": "2019-09-09",
+    "ghana_card": "GHA-410000029-0",
+    "account_balance_before_hold": 239775.19
+  },
+  {
+    "account_id": "2061010000040",
+    "name": "Prior Victim A",
+    "type": "personal",
+    "branch_code": "206",
+    "class_code": "101",
+    "opened": "2018-01-01",
+    "ghana_card": "GHA-010000040-5",
+    "account_balance_before_hold": 12302.33
+  },
+  {
+    "account_id": "2171010000041",
+    "name": "Prior Victim B",
+    "type": "personal",
+    "branch_code": "217",
+    "class_code": "101",
+    "opened": "2018-01-01",
+    "ghana_card": "GHA-010000041-3",
+    "account_balance_before_hold": 90480.27
+  },
+  {
+    "account_id": "1071010000042",
+    "name": "Prior Victim C",
+    "type": "personal",
+    "branch_code": "107",
+    "class_code": "101",
+    "opened": "2018-01-01",
+    "ghana_card": "GHA-010000042-1",
+    "account_balance_before_hold": 224972.18
+  },
+  {
+    "account_id": "2221010000043",
+    "name": "Prior Victim D",
+    "type": "personal",
+    "branch_code": "222",
+    "class_code": "101",
+    "opened": "2018-01-01",
+    "ghana_card": "GHA-010000043-9",
+    "account_balance_before_hold": 147074.34
+  }
+]

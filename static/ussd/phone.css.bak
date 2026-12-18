@@ -1,0 +1,381 @@
+/* Nokia 105 (2019) — simulated feature phone.
+   No frameworks, no CDNs, no webfonts. */
+
+:root{
+  /* body */
+  --body-top:#2a2e33;         /* upper bezel (slightly lighter) */
+  --body-mid:#1f2226;         /* main body */
+  --body-bot:#16181b;         /* lower body, subtle shadow */
+  --body-shadow:#0d0e11;
+
+  /* LCD */
+  --lcd-bg:#c8d0d4;           /* pale cool blue-white, backlit */
+  --lcd-ink:#0d1a26;          /* near-navy */
+  --lcd-dim:#4d5a66;
+  --lcd-bezel:#0f1216;
+
+  /* keys */
+  --key-top:#3b3f45;
+  --key:#292d33;
+  --key-shadow:#101215;
+  --key-num-top:#41464d;
+  --key-num:#2c3037;
+
+  /* signal colours */
+  --call-top:#57b079;
+  --call:#3d8a58;
+  --end-top:#c56a54;
+  --end:#a24634;
+
+  /* accents */
+  --accent:#c9962b;
+  --silver:#a8aeb5;
+}
+
+*{box-sizing:border-box}
+html,body{
+  margin:0;padding:0;
+  background:#0b1220;color:#e2e8f0;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+
+.sim-banner{
+  text-align:center;font-size:11px;letter-spacing:2px;text-transform:uppercase;
+  padding:6px 0;background:var(--accent);color:#0b1220;font-weight:700;
+}
+
+.sim-grid{
+  display:grid;
+  grid-template-columns:minmax(260px,1fr) auto minmax(260px,1fr);
+  gap:20px;padding:20px;max-width:1440px;margin:0 auto;align-items:start;
+}
+@media (max-width:900px){
+  .sim-grid{grid-template-columns:1fr;}
+  .phone-wrap{order:-1}
+}
+
+.panel{
+  background:#121c33;border:1px solid rgba(255,255,255,.06);
+  border-radius:14px;padding:14px;
+}
+.panel h2{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;
+  color:var(--accent);margin:0 0 10px}
+.panel h3{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;
+  color:var(--accent);margin:14px 0 6px}
+.panel p{font-size:12px;line-height:1.5;color:#cbd5e1;margin:0 0 6px}
+.panel code{background:rgba(255,255,255,.06);padding:1px 5px;border-radius:4px;
+  font-size:11px;color:#f1d9cf}
+
+/* =====================================================================
+   PHONE BODY
+   Shape: tall candy bar, rounded top corners, slightly flatter bottom,
+   matte polycarbonate finish.
+   ===================================================================== */
+.phone-wrap{display:flex;justify-content:center;align-items:flex-start}
+
+.phone{
+  width:300px;
+  max-width:100%;
+  padding:12px 12px 22px;
+  background:
+    linear-gradient(180deg,
+      var(--body-top) 0%,
+      var(--body-mid) 22%,
+      var(--body-mid) 78%,
+      var(--body-bot) 100%);
+  border-radius:36px 36px 30px 30px;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.06),
+    inset 0 -2px 0 rgba(0,0,0,.4),
+    0 14px 0 var(--body-shadow),
+    0 26px 60px rgba(0,0,0,.6);
+  display:flex;flex-direction:column;gap:10px;
+  position:relative;
+}
+
+/* faint vertical seam running the length of the body, like real plastic */
+.phone::before{
+  content:"";
+  position:absolute;left:8px;right:8px;top:60px;bottom:24px;
+  border-radius:28px;
+  background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(0,0,0,.06));
+  pointer-events:none;
+}
+
+/* --- top: earpiece + wordmark --- */
+.phone-top{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  padding-top:6px;
+}
+.phone-speaker{
+  width:80px;height:5px;border-radius:3px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #0e1013 0 1px,
+      #2a2e33 1px 2px
+    );
+  box-shadow:inset 0 -1px 0 rgba(0,0,0,.6);
+}
+.phone-brand .brand-name{
+  font-family:ui-sans-serif, system-ui, "Helvetica Neue", Arial, sans-serif;
+  font-size:11px;letter-spacing:6px;font-weight:500;
+  color:var(--silver);text-transform:uppercase;
+  padding-left:6px; /* optical balance for the trailing letter-spacing */
+}
+
+/* =====================================================================
+   LCD — pale cool blue-white backlit mono panel
+   ===================================================================== */
+.lcd{
+  background:var(--lcd-bg);
+  color:var(--lcd-ink);
+  border-radius:6px;
+  padding:8px 10px;
+  min-height:220px;
+  display:flex;flex-direction:column;
+  box-shadow:
+    0 0 0 4px var(--lcd-bezel),
+    inset 0 0 20px rgba(20,30,40,.14);
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:13px;line-height:1.35;
+  position:relative;
+}
+.lcd::after{
+  /* very faint horizontal scanline for LCD texture */
+  content:"";position:absolute;inset:0;border-radius:6px;pointer-events:none;
+  background-image:repeating-linear-gradient(
+    0deg, rgba(0,0,0,.035) 0 1px, transparent 1px 3px);
+  opacity:.6;
+}
+
+.lcd-status{
+  display:flex;justify-content:space-between;
+  font-size:10px;letter-spacing:.5px;
+  border-bottom:1px solid rgba(13,26,38,.22);
+  padding-bottom:3px;margin-bottom:6px;
+}
+.lcd-body{flex:1;overflow-y:auto;white-space:pre-wrap;word-break:break-word;
+  position:relative;z-index:1}
+.lcd-clock{font-size:22px;text-align:center;margin-top:24px;color:var(--lcd-ink)}
+.lcd-dial{text-align:center;font-size:20px;letter-spacing:3px;margin-top:12px;
+  min-height:24px;font-weight:700}
+.lcd-hint{color:var(--lcd-dim);font-size:11px;text-align:center;margin-top:14px}
+.lcd-input{border-bottom:1px solid var(--lcd-ink);padding:2px 0;
+  min-height:18px;margin-top:8px}
+.lcd-softkeys{
+  display:flex;justify-content:space-between;font-size:10px;
+  text-transform:uppercase;letter-spacing:.5px;
+  border-top:1px solid rgba(13,26,38,.22);
+  padding-top:4px;margin-top:6px;
+}
+.lcd-caret{animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* =====================================================================
+   Softkey rocker — the horizontal bar under the LCD
+   ===================================================================== */
+.phone-softrocker{
+  display:grid;grid-template-columns:auto 1fr auto;align-items:center;
+  gap:8px;padding:2px 4px;
+}
+.rocker-label{
+  font-size:9px;text-transform:uppercase;letter-spacing:.5px;
+  color:var(--silver);
+}
+.rocker-bar{
+  height:12px;border-radius:8px;
+  background:linear-gradient(180deg,#3a3e45,#22262b);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.12),
+    0 2px 0 var(--key-shadow);
+}
+
+/* =====================================================================
+   Nav row — call key, d-pad, end key
+   ===================================================================== */
+.phone-navrow{
+  display:grid;
+  grid-template-columns:44px 1fr 44px;
+  align-items:center;
+  gap:8px;
+  padding:2px 2px;
+}
+
+/* nav pad: a rounded square with a diamond of arrows and centre OK */
+.navpad{
+  position:relative;
+  width:100%;
+  aspect-ratio:1/1;
+  max-width:110px;
+  margin:0 auto;
+  background:linear-gradient(180deg,#3a3e45,#22262b);
+  border-radius:16px;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.12),
+    inset 0 -2px 0 rgba(0,0,0,.35),
+    0 3px 0 var(--key-shadow);
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  grid-template-rows:1fr 1fr 1fr;
+}
+.navpad .nav{
+  appearance:none;border:0;background:transparent;color:#b9c0c9;
+  font-size:11px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:12px;
+  min-height:0;min-width:0;
+  box-shadow:none;padding:0;
+}
+.navpad .nav:active{background:rgba(255,255,255,.06)}
+.navpad .nav.up   {grid-column:2;grid-row:1;}
+.navpad .nav.left {grid-column:1;grid-row:2;}
+.navpad .nav.ok   {grid-column:2;grid-row:2;color:#e6ebf0;font-size:16px;
+  background:linear-gradient(180deg,#4a4f57,#2f343a);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 0 var(--key-shadow);
+  margin:4px;border-radius:10px;}
+.navpad .nav.right{grid-column:3;grid-row:2;}
+.navpad .nav.down {grid-column:2;grid-row:3;}
+.navpad .nav:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* call / end keys */
+.key.call{
+  background:linear-gradient(180deg,var(--call-top),var(--call));
+  color:#fff;font-size:14px;
+  border-radius:14px;
+  min-height:44px;
+}
+.key.end{
+  background:linear-gradient(180deg,var(--end-top),var(--end));
+  color:#fff;font-size:14px;
+  border-radius:14px;
+  min-height:44px;
+}
+.key.call,.key.end{
+  appearance:none;border:0;cursor:pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.18),
+    0 3px 0 var(--key-shadow);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;
+}
+.key.call:active,.key.end:active{transform:translateY(2px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 0 var(--key-shadow)}
+
+/* softkeys hidden — they exist only so phone.js can bind labels */
+.phone-softkeys-sr{
+  position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);
+}
+
+/* =====================================================================
+   Numeric keypad — 3 x 4, tall rounded keys
+   ===================================================================== */
+.phone-keys{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:5px;
+  padding:2px;
+}
+.key.num{
+  appearance:none;border:0;cursor:pointer;color:#e5e7eb;
+  background:linear-gradient(180deg,var(--key-num-top),var(--key-num));
+  border-radius:9px;
+  padding:8px 0 6px;
+  font-family:inherit;font-size:17px;font-weight:600;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.14),
+    0 3px 0 var(--key-shadow);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:46px;touch-action:manipulation;
+  position:relative;
+}
+.key.num:active,.key.num.pressed{
+  transform:translateY(2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.14),
+    0 1px 0 var(--key-shadow);
+}
+.key.num span{
+  font-size:8px;letter-spacing:.5px;color:#aab2bd;margin-top:1px;
+  font-weight:500;
+}
+
+/* =====================================================================
+   Bottom row — clear key
+   ===================================================================== */
+.phone-bottomrow{
+  display:flex;justify-content:flex-end;padding:0 4px;
+}
+.key.clear{
+  appearance:none;border:0;cursor:pointer;
+  background:linear-gradient(180deg,#3a3e45,#22262b);
+  color:#dce2ea;
+  min-height:36px;min-width:56px;
+  border-radius:10px;
+  font-size:12px;font-weight:600;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.12),
+    0 3px 0 var(--key-shadow);
+  display:flex;align-items:center;justify-content:center;
+}
+.key.clear:active{transform:translateY(2px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 1px 0 var(--key-shadow)}
+
+/* mic dot */
+.phone-mic{
+  width:8px;height:8px;border-radius:50%;
+  background:radial-gradient(circle at 40% 35%,#1b1e22,#0e1013);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.7);
+  margin:6px auto 0;
+}
+
+/* =====================================================================
+   SIM & Scenarios
+   ===================================================================== */
+.sim label{display:block;font-size:11px;text-transform:uppercase;
+  letter-spacing:1px;color:#94a3b8;margin:10px 0 4px}
+.sim select{width:100%;background:#0b1220;color:#e2e8f0;
+  border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:8px;
+  font-family:inherit;font-size:13px}
+.toggle{display:flex;align-items:center;gap:8px;font-size:12px;margin:10px 0;
+  color:#cbd5e1;text-transform:none;letter-spacing:0}
+.pin-hint{font-size:12px;color:#f1d9cf;background:rgba(201,150,43,.12);
+  border:1px solid rgba(201,150,43,.35);border-radius:8px;padding:6px 8px;
+  margin-bottom:8px}
+.script{margin-top:14px;padding-top:10px;
+  border-top:1px solid rgba(255,255,255,.06)}
+.latest-case{margin-top:12px;padding:10px;background:rgba(58,125,92,.15);
+  border:1px solid rgba(58,125,92,.5);border-radius:8px;font-size:12px}
+.latest-case a{color:#bfe6cf;text-decoration:underline}
+
+/* =====================================================================
+   Inspector
+   ===================================================================== */
+.inspector-controls{display:flex;gap:6px;margin-bottom:10px}
+.inspector-controls button{flex:1;background:rgba(255,255,255,.06);color:#e2e8f0;
+  border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:6px;
+  font-family:inherit;font-size:11px;cursor:pointer;min-height:32px}
+.inspector-controls button:hover{background:rgba(255,255,255,.12)}
+.inspector-log{list-style:none;padding:0;margin:0;max-height:60vh;overflow-y:auto;
+  font-size:11px}
+.inspector-log li{padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.05);
+  font-family:inherit;word-break:break-word}
+.inspector-log .dir{font-weight:700;color:#f1d9cf;margin-right:6px}
+.inspector-log .badge{display:inline-block;font-size:9px;font-weight:700;
+  padding:1px 5px;border-radius:4px;margin-left:4px}
+.inspector-log .badge.con{background:#c9962b;color:#0b1220}
+.inspector-log .badge.end{background:#3a7d5c;color:#fff}
+.inspector-log .chars{color:#94a3b8;margin-left:6px}
+.inspector-log .chars.over{color:#ef4444;font-weight:700}
+.inspector-log .lat{color:#94a3b8;margin-left:6px}
+
+/* =====================================================================
+   Toasts
+   ===================================================================== */
+.toast-host{position:fixed;bottom:16px;right:16px;display:flex;
+  flex-direction:column;gap:6px;z-index:60}
+.toast{background:#121c33;border:1px solid rgba(255,255,255,.1);
+  border-radius:8px;padding:8px 12px;font-size:12px;color:#e2e8f0;
+  box-shadow:0 10px 30px rgba(0,0,0,.5)}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}

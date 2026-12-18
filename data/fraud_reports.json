@@ -1,0 +1,44 @@
+[
+  {
+    "id": "FR-001",
+    "victim": "2061010000040",
+    "amount": 2100.0,
+    "reported_at": "2026-11-02T21:10:01",
+    "trail_accounts": [
+      "2171410000003",
+      "2011010000004"
+    ],
+    "status": "closed_unrecovered"
+  },
+  {
+    "id": "FR-002",
+    "victim": "2171010000041",
+    "amount": 3600.0,
+    "reported_at": "2026-11-17T21:10:01",
+    "trail_accounts": [
+      "2171410000003",
+      "2011010000022"
+    ],
+    "status": "closed_unrecovered"
+  },
+  {
+    "id": "FR-003",
+    "victim": "1071010000042",
+    "amount": 1450.0,
+    "reported_at": "2026-11-27T21:10:01",
+    "trail_accounts": [
+      "2011010000022"
+    ],
+    "status": "closed_unrecovered"
+  },
+  {
+    "id": "FR-004",
+    "victim": "2221010000043",
+    "amount": 780.0,
+    "reported_at": "2026-12-05T21:10:01",
+    "trail_accounts": [
+      "2221010000027"
+    ],
+    "status": "closed_unrecovered"
+  }
+]

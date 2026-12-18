@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Argus — Sign In</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        ink:     "#0B1220",
+        panel:   "#121C33",
+        navy:    "#1B2A4A",
+        gold:    "#C9962B",
+        danger:  "#B3472B",
+        ok:      "#3A7D5C",
+        ice:     "#4FA3C7",
+        amber:   "#C9962B",
+      },
+      fontFamily: {
+        sans: ["Inter", "system-ui", "sans-serif"],
+        mono: ["JetBrains Mono", "ui-monospace", "monospace"],
+      },
+    },
+  },
+};
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+  
+  /* Particle canvas */
+  #mesh {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+  }
+  
+  .login-card-wrapper {
+    position: relative;
+    z-index: 10;
+  }
+</style>
+</head>
+
+<body class="min-h-screen bg-ink text-slate-200 font-sans flex items-center justify-center p-4 overflow-hidden">
+
+  <!-- Particle mesh background -->
+  <canvas id="mesh"></canvas>
+
+  <!-- Login Card -->
+  <div class="login-card-wrapper w-full max-w-md bg-panel rounded-2xl border border-white/5 p-8 shadow-2xl">
+
+    <!-- Argus crest + product name -->
+    <div class="flex items-center gap-3 mb-8">
+      <img src="/static/portal/assets/argus-logo.png" alt="GCB"
+           width="72" height="48"
+           style="display:block;flex-shrink:0;object-fit:contain">
+      <div>
+        <h1 class="text-xl font-bold tracking-wide text-white">ARGUS</h1>
+        <p class="text-xs text-amber">Real-Time Fraud Tracing &amp; Recovery</p>
+      </div>
+    </div>
+
+    <!-- form -->
+    <form id="loginForm" novalidate class="space-y-4">
+      <div>
+        <label for="username" class="block text-xs uppercase tracking-wider text-slate-400 mb-1">Username</label>
+        <input id="username" name="username" autocomplete="username"
+               class="w-full bg-ink border border-white/10 rounded-lg px-3 py-2.5 min-h-[44px]
+                      text-slate-100 font-mono focus:outline-none focus:border-gold"
+               required autofocus>
+      </div>
+
+      <div>
+        <label for="password" class="block text-xs uppercase tracking-wider text-slate-400 mb-1">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password"
+               class="w-full bg-ink border border-white/10 rounded-lg px-3 py-2.5 min-h-[44px]
+                      text-slate-100 font-mono focus:outline-none focus:border-gold"
+               required>
+      </div>
+
+      <button type="submit"
+              class="w-full min-h-[44px] bg-gold text-ink font-semibold rounded-lg
+                     hover:brightness-110 transition disabled:opacity-60 disabled:cursor-disabled">
+        Sign In
+      </button>
+
+      <p id="err" class="text-danger text-sm hidden" role="alert"></p>
+    </form>
+
+    <p class="text-xs text-slate-500 mt-6 text-center">
+      Staff access only — all activity is logged.
+    </p>
+
+    {% if demo_mode %}
+    <details class="mt-4 text-xs text-slate-400 border-t border-white/5 pt-4">
+      <summary class="cursor-pointer select-none">Demo accounts</summary>
+
+      <div class="mt-3 space-y-3">
+
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-500 mb-1">Staff</div>
+          <ul class="space-y-1 font-mono">
+            {% for u in users if u[2] in ('analyst','supervisor','auditor') %}
+              <li class="flex items-center gap-2">
+                <button type="button" data-fill-user="{{ u[0] }}"
+                        class="text-gold hover:underline font-mono">{{ u[0] }}</button>
+                <span class="text-slate-500">— {{ u[2] }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-500 mb-1">Branch Desk</div>
+          <ul class="space-y-1 font-mono">
+            {% for u in users if u[2] in ('branch_officer','branch_manager') %}
+              <li class="flex items-center gap-2">
+                <button type="button" data-fill-user="{{ u[0] }}"
+                        class="text-gold hover:underline font-mono">{{ u[0] }}</button>
+                <span class="text-slate-500">— {{ u[2] }} ({{ u[3] }})</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div class="text-slate-500 pt-1 font-mono">
+          password: Argus#Demo2026
+        </div>
+      </div>
+    </details>
+    {% endif %}
+
+  </div>
+
+<script>
+// ---------------------------------------------------------------------------
+// Login logic (unchanged behaviour)
+// ---------------------------------------------------------------------------
+const form = document.getElementById("loginForm");
+const err  = document.getElementById("err");
+const btn  = form.querySelector("button[type=submit]");
+
+document.querySelectorAll("[data-fill-user]").forEach(el => {
+  el.addEventListener("click", () => {
+    document.getElementById("username").value = el.dataset.fillUser;
+    document.getElementById("password").focus();
+  });
+});
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  err.classList.add("hidden");
+  btn.disabled = true;
+  btn.textContent = "Signing in…";
+
+  try {
+    const res = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify({
+        username: document.getElementById("username").value.trim(),
+        password: document.getElementById("password").value,
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      err.textContent = res.status === 429
+        ? "Too many failed attempts. Try again in a few minutes."
+        : (data.error || "Invalid username or password.");
+      err.classList.remove("hidden");
+      btn.disabled = false;
+      btn.textContent = "Sign In";
+      return;
+    }
+    try {
+      sessionStorage.setItem("csrf", data.csrf_token);
+      sessionStorage.setItem("user", JSON.stringify(data.user));
+    } catch (e) {}
+    window.location = "/";
+  } catch (ex) {
+    err.textContent = "Network error. Please try again.";
+    err.classList.remove("hidden");
+    btn.disabled = false;
+    btn.textContent = "Sign In";
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Particle mesh
+// ---------------------------------------------------------------------------
+(function() {
+  const canvas = document.getElementById("mesh");
+  if (!canvas) return;
+  
+  const ctx = canvas.getContext("2d");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  
+  let pts = [];
+  let mouse = { x: -9999, y: -9999 };
+  let raf = null;
+  let running = false;
+  
+  // Caps for performance
+  const MAX_POINTER_LINES = 8;
+  const POINTER_RADIUS = 150;
+  const LINE_DIST = 130;
+  
+  function resize() {
+    const dpr = window.devicePixelRatio || 1;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    canvas.style.width = w + "px";
+    canvas.style.height = h + "px";
+    
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    
+    const count = w < 768 ? 35 : 75;
+    pts = Array.from({ length: count }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.4,
+      vy: (Math.random() - 0.5) * 0.4,
+      ice: Math.random() < 0.08,
+    }));
+  }
+  
+  function drawFrame(animate) {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    
+    ctx.clearRect(0, 0, w, h);
+    
+    // Update positions
+    if (animate) {
+      for (const p of pts) {
+        p.x += p.vx;
+        p.y += p.vy;
+        
+        // Wrap around edges
+        if (p.x < -10) p.x = w + 10;
+        if (p.x > w + 10) p.x = -10;
+        if (p.y < -10) p.y = h + 10;
+        if (p.y > h + 10) p.y = -10;
+        
+        // Mouse attraction
+        const dx = mouse.x - p.x;
+        const dy = mouse.y - p.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < POINTER_RADIUS && dist > 0) {
+          const force = (POINTER_RADIUS - dist) / POINTER_RADIUS;
+          p.x += (dx / dist) * force * 0.5;
+          p.y += (dy / dist) * force * 0.5;
+        }
+      }
+    }
+    
+    // Draw lines between particles
+    for (let i = 0; i < pts.length; i++) {
+      for (let j = i + 1; j < pts.length; j++) {
+        const a = pts[i];
+        const b = pts[j];
+        const dx = a.x - b.x;
+        const dy = a.y - b.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < LINE_DIST) {
+          const alpha = (1 - dist / LINE_DIST) * 0.35;
+          ctx.strokeStyle = `rgba(201,150,43,${alpha})`;
+          ctx.lineWidth = 0.6;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+      }
+    }
+    
+    // Draw pointer lines (capped)
+    if (mouse.x > 0 && mouse.y > 0) {
+      let count = 0;
+      for (const p of pts) {
+        if (count >= MAX_POINTER_LINES) break;
+        const dx = mouse.x - p.x;
+        const dy = mouse.y - p.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < POINTER_RADIUS) {
+          const alpha = (1 - dist / POINTER_RADIUS) * 0.5;
+          ctx.strokeStyle = `rgba(79,163,199,${alpha})`;
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          ctx.moveTo(mouse.x, mouse.y);
+          ctx.lineTo(p.x, p.y);
+          ctx.stroke();
+          count++;
+        }
+      }
+    }
+    
+    // Draw particles
+    for (const p of pts) {
+      ctx.fillStyle = p.ice ? "rgba(79,163,199,0.85)" : "rgba(201,150,43,0.75)";
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 1.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  
+  function loop() {
+    if (!running) return;
+    drawFrame(true);
+    raf = requestAnimationFrame(loop);
+  }
+  
+  function start() {
+    if (running || reduce) return;
+    running = true;
+    loop();
+  }
+  
+  function stop() {
+    running = false;
+    if (raf) {
+      cancelAnimationFrame(raf);
+      raf = null;
+    }
+  }
+  
+  // Event listeners
+  window.addEventListener("resize", () => {
+    resize();
+    if (reduce) {
+      drawFrame(false);
+    }
+  });
+  
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      stop();
+    } else {
+      start();
+    }
+  });
+  
+  window.addEventListener("mousemove", (e) => {
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+  });
+  
+  window.addEventListener("mouseleave", () => {
+    mouse.x = -9999;
+    mouse.y = -9999;
+  });
+  
+  window.addEventListener("touchmove", (e) => {
+    if (e.touches.length > 0) {
+      mouse.x = e.touches[0].clientX;
+      mouse.y = e.touches[0].clientY;
+    }
+  }, { passive: true });
+  
+  window.addEventListener("touchend", () => {
+    mouse.x = -9999;
+    mouse.y = -9999;
+  });
+  
+  // Init
+  resize();
+  
+  if (reduce) {
+    // Static frame only
+    drawFrame(false);
+  } else {
+    start();
+  }
+})();
+</script>
+
+</body>
+</html>

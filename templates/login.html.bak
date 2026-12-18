@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GCB Argus — Sign In</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        ink:     "#0B1220",
+        panel:   "#121C33",
+        navy:    "#1B2A4A",
+        gold:    "#C9962B",
+        danger:  "#B3472B",
+        ok:      "#3A7D5C",
+        ice:     "#4FA3C7",
+      },
+      fontFamily: {
+        sans: ["Inter", "system-ui", "sans-serif"],
+        mono: ["JetBrains Mono", "ui-monospace", "monospace"],
+      },
+    },
+  },
+};
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+
+<body class="min-h-screen bg-ink text-slate-200 font-sans flex items-center justify-center p-4">
+
+  <div class="w-full max-w-md bg-panel rounded-2xl border border-white/5 p-8 shadow-2xl">
+
+    <!-- GCB crest + product name -->
+    <div class="flex items-center gap-3 mb-8">
+      <img src="/static/portal/assets/gcb-logo-amber.png" alt="GCB"
+           width="72" height="48"
+           style="display:block;flex-shrink:0;object-fit:contain">
+      <div>
+        <h1 class="text-xl font-bold tracking-wide text-white">GCB ARGUS</h1>
+        <p class="text-xs text-slate-400">Real-Time Fraud Tracing &amp; Recovery</p>
+      </div>
+    </div>
+
+    <!-- form -->
+    <form id="loginForm" novalidate class="space-y-4">
+      <div>
+        <label for="username" class="block text-xs uppercase tracking-wider text-slate-400 mb-1">Username</label>
+        <input id="username" name="username" autocomplete="username"
+               class="w-full bg-ink border border-white/10 rounded-lg px-3 py-2.5 min-h-[44px]
+                      text-slate-100 font-mono focus:outline-none focus:border-gold"
+               required autofocus>
+      </div>
+
+      <div>
+        <label for="password" class="block text-xs uppercase tracking-wider text-slate-400 mb-1">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password"
+               class="w-full bg-ink border border-white/10 rounded-lg px-3 py-2.5 min-h-[44px]
+                      text-slate-100 font-mono focus:outline-none focus:border-gold"
+               required>
+      </div>
+
+      <button type="submit"
+              class="w-full min-h-[44px] bg-gold text-ink font-semibold rounded-lg
+                     hover:brightness-110 transition disabled:opacity-60 disabled:cursor-disabled">
+        Sign In
+      </button>
+
+      <p id="err" class="text-danger text-sm hidden" role="alert"></p>
+    </form>
+
+    <p class="text-xs text-slate-500 mt-6 text-center">
+      Staff access only — all activity is logged.
+    </p>
+
+    {% if demo_mode %}
+    <details class="mt-4 text-xs text-slate-400 border-t border-white/5 pt-4">
+      <summary class="cursor-pointer select-none">Demo accounts</summary>
+
+      <div class="mt-3 space-y-3">
+
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-500 mb-1">Staff</div>
+          <ul class="space-y-1 font-mono">
+            {% for u in users if u[2] in ('analyst','supervisor','auditor') %}
+              <li class="flex items-center gap-2">
+                <button type="button" data-fill-user="{{ u[0] }}"
+                        class="text-gold hover:underline font-mono">{{ u[0] }}</button>
+                <span class="text-slate-500">— {{ u[2] }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-500 mb-1">Branch Desk</div>
+          <ul class="space-y-1 font-mono">
+            {% for u in users if u[2] in ('branch_officer','branch_manager') %}
+              <li class="flex items-center gap-2">
+                <button type="button" data-fill-user="{{ u[0] }}"
+                        class="text-gold hover:underline font-mono">{{ u[0] }}</button>
+                <span class="text-slate-500">— {{ u[2] }} ({{ u[3] }})</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div class="text-slate-500 pt-1 font-mono">
+          password: Argus#Demo2026
+        </div>
+      </div>
+    </details>
+    {% endif %}
+
+  </div>
+
+<script>
+const form = document.getElementById("loginForm");
+const err  = document.getElementById("err");
+const btn  = form.querySelector("button[type=submit]");
+
+// Clicking a username in the demo panel fills the form and focuses the
+// password field. Purely cosmetic; the server still enforces credentials.
+document.querySelectorAll("[data-fill-user]").forEach(el => {
+  el.addEventListener("click", () => {
+    document.getElementById("username").value = el.dataset.fillUser;
+    document.getElementById("password").focus();
+  });
+});
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  err.classList.add("hidden");
+  btn.disabled = true;
+  btn.textContent = "Signing in…";
+
+  try {
+    const res = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify({
+        username: document.getElementById("username").value.trim(),
+        password: document.getElementById("password").value,
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      err.textContent = res.status === 429
+        ? "Too many failed attempts. Try again in a few minutes."
+        : (data.error || "Invalid username or password.");
+      err.classList.remove("hidden");
+      btn.disabled = false;
+      btn.textContent = "Sign In";
+      return;
+    }
+    sessionStorage.setItem("csrf", data.csrf_token);
+    sessionStorage.setItem("user", JSON.stringify(data.user));
+    window.location = "/";
+  } catch (ex) {
+    err.textContent = "Network error. Please try again.";
+    err.classList.remove("hidden");
+    btn.disabled = false;
+    btn.textContent = "Sign In";
+  }
+});
+</script>
+
+</body>
+</html>

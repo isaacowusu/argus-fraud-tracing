@@ -1,0 +1,521 @@
+"""
+GCB Argus — tracing & flagging engine (victim-first, conservation-aware).
+
+Everything is explainable: each flag is one sentence. Thresholds live in config.py.
+"""
+import json
+from datetime import datetime, timedelta
+
+from config import (
+    LOOKBACK_HOURS, HOP_WINDOW_HOURS, MAX_HOPS, MAX_NODES,
+    RAPID_MINUTES, RAPID_RATIO, NEW_ACCOUNT_DAYS,
+    REPEAT_MULE_MIN_CASES, REPEAT_MULE_WINDOW_DAYS,
+    ESTABLISHED_MIN_AGE_DAYS, ESTABLISHED_MIN_TX,
+    ESTABLISHED_MAX_COUNTERPARTIES, RISK_WEIGHTS, argus_now,
+)
+from constants import branch_name, class_name, format_account
+
+DATA = "data"
+
+
+# ---------------------------------------------------------------------------
+# loading
+# ---------------------------------------------------------------------------
+def _load():
+    with open(f"{DATA}/accounts.json") as f:
+        accounts = {a["account_id"]: a for a in json.load(f)}
+    with open(f"{DATA}/transactions.json") as f:
+        transactions = json.load(f)
+    with open(f"{DATA}/fraud_reports.json") as f:
+        fraud_reports = json.load(f)
+    return accounts, transactions, fraud_reports
+
+
+def _dt(iso):
+    return datetime.fromisoformat(iso)
+
+
+# ---------------------------------------------------------------------------
+# rules — pure functions, each returns (label, reason) or None
+# ---------------------------------------------------------------------------
+def rule_rapid_cashout(inflow_time, inflow_amount, outflows):
+    """outflows: list of tx dicts already filtered to this account, after inflow."""
+    for tx in outflows:
+        dt_min = (_dt(tx["timestamp"]) - inflow_time).total_seconds() / 60
+        if 0 <= dt_min <= RAPID_MINUTES and tx["amount"] >= inflow_amount * RAPID_RATIO:
+            pct = tx["amount"] / inflow_amount * 100
+            return ("Rapid Cash-Out",
+                    f"{pct:.0f}% of the {inflow_amount:,.2f} received left within "
+                    f"{dt_min:.0f} minutes.")
+    return None
+
+
+def rule_new_account(account, inflow_time):
+    opened = _dt(account["opened"] + "T00:00:00")
+    age_days = (inflow_time - opened).days
+    if age_days <= NEW_ACCOUNT_DAYS:
+        return ("Newly Opened Account",
+                f"Account opened {age_days} day(s) before the transfer.")
+    return None
+
+
+def rule_repeat_mule(account_id, fraud_reports, stored_case_trails, as_of):
+    """Count distinct prior fraud reports / stored cases (within window) whose
+    trail_accounts include this account."""
+    cutoff = as_of - timedelta(days=REPEAT_MULE_WINDOW_DAYS)
+    seen = set()
+    hits = 0
+    for fr in fraud_reports:
+        if account_id in fr.get("trail_accounts", []):
+            rt = _dt(fr["reported_at"])
+            if cutoff <= rt <= as_of and fr["id"] not in seen:
+                seen.add(fr["id"]); hits += 1
+    for cid, accs, opened_at in stored_case_trails:
+        if account_id in accs:
+            ot = _dt(opened_at)
+            if cutoff <= ot <= as_of and cid not in seen:
+                seen.add(cid); hits += 1
+    if hits >= REPEAT_MULE_MIN_CASES:
+        return ("Repeat Mule Account",
+                f"Appears in {hits} prior fraud reports/cases in the last "
+                f"{REPEAT_MULE_WINDOW_DAYS} days.")
+    return None
+
+
+def rule_established_business(account, transactions, as_of):
+    """Safeguard. Returns True if the account looks like an established,
+    low-fan-out business. NOT a risk flag on its own."""
+    if account.get("type") != "business":
+        return False
+    opened = _dt(account["opened"] + "T00:00:00")
+    age_days = (as_of - opened).days
+    if age_days < ESTABLISHED_MIN_AGE_DAYS:
+        return False
+    counterparties, tx_count = set(), 0
+    for tx in transactions:
+        if tx["from"] == account["account_id"]:
+            counterparties.add(tx["to"]); tx_count += 1
+        elif tx["to"] == account["account_id"]:
+            counterparties.add(tx["from"]); tx_count += 1
+    return (tx_count >= ESTABLISHED_MIN_TX
+            and len(counterparties) <= ESTABLISHED_MAX_COUNTERPARTIES)
+
+
+def rule_settled_deposit(account_id, transactions, as_of):
+    """
+    A sizeable settled cheque or inbound bank transfer landed inside the
+    72-hour window. Plausibly the account's own money, not the disputed
+    trail. Returns (label, reason) or None. Not a risk flag on its own;
+    used as a safeguard against freezing an innocent new account.
+    """
+    window_start = as_of - timedelta(hours=LOOKBACK_HOURS)
+    recent = [
+        t for t in transactions
+        if t.get("to") == account_id
+        and t.get("channel") in ("cheque_deposit", "bank_transfer_in")
+        and window_start <= _dt(t["timestamp"]) <= as_of
+    ]
+    if not recent:
+        return None
+    largest = max(recent, key=lambda t: t["amount"])
+    if largest["amount"] < 5000:
+        return None
+    return ("Settled Deposit",
+            f"A settled deposit of GHS {largest['amount']:,.2f} arrived within "
+            f"the last {LOOKBACK_HOURS} hours — treat with caution.")
+
+
+# ---------------------------------------------------------------------------
+# main entry point
+# ---------------------------------------------------------------------------
+def trace_funds(victim_account_id, disputed_tx_ids=None, as_of=None,
+                stored_case_trails=None):
+    """
+    Returns a dict ready to become a case object (nodes/edges/summary/...).
+    Raises ValueError with a message for 422-style conditions.
+    """
+    accounts, transactions, fraud_reports = _load()
+    as_of = as_of or argus_now()
+    stored_case_trails = stored_case_trails or []
+
+    victim = accounts.get(victim_account_id)
+    if victim is None:
+        raise ValueError("Unknown victim account.")
+
+    lookback_start = as_of - timedelta(hours=LOOKBACK_HOURS)
+
+    # ---- 2.2 candidate transfers ----
+    candidates = [
+        tx for tx in transactions
+        if tx["from"] == victim_account_id
+        and lookback_start <= _dt(tx["timestamp"]) <= as_of
+    ]
+    candidates.sort(key=lambda t: t["timestamp"], reverse=True)
+    if not candidates:
+        raise ValueError("No outgoing transfers in the last 72 hours.")
+
+    if disputed_tx_ids:
+        disputed = [t for t in candidates if t["id"] in set(disputed_tx_ids)]
+        if not disputed:
+            raise ValueError("None of the disputed transaction IDs match a candidate transfer.")
+    else:
+        disputed = [max(candidates, key=lambda t: t["amount"])]
+    disputed_ids = {t["id"] for t in disputed}
+
+    disputed_amount = sum(t["amount"] for t in disputed)
+
+    # ---- 2.3 hop-by-hop trace with conservation ----
+    nodes = {}   # account_id -> node dict
+    edges = []
+    inflow_traced = {}
+    outflow_traced = {}
+    pools = {}
+    arrivals = {}
+
+    def ensure_victim_node():
+        nodes[victim_account_id] = _node(
+            victim_account_id, hop=0, risk_level="VICTIM",
+            legitimate_business=False, is_boundary=False,
+            boundary_type=None, boundary_label=None,
+            rules=[], inflow=0.0, outflow=0.0,
+        )
+
+    ensure_victim_node()
+
+    # Seed the pools: disputed transfers leave the victim immediately.
+    for d in disputed:
+        pools.setdefault(victim_account_id, []).append([d["timestamp"], d["amount"]])
+        inflow_traced[victim_account_id] = inflow_traced.get(victim_account_id, 0.0) + d["amount"]
+        arrivals.setdefault(victim_account_id, d["timestamp"])
+        _emit_edge(edges, d, from_id=victim_account_id, to_id=d["to"],
+                   traced_amount=d["amount"], hop=1)
+
+    frontier = [(d["to"], _dt(d["timestamp"]), d["amount"]) for d in disputed]
+    seen_nodes = {victim_account_id}
+    visited_order = []
+
+    for _hop in range(1, MAX_HOPS + 1):
+        next_frontier = []
+        for (acc_id, arrival_time, amount_arrived) in frontier:
+            if len(nodes) >= MAX_NODES:
+                break
+
+            acc = accounts.get(acc_id)
+            is_boundary = acc is None
+            if (acc_id.startswith("MOMO-")
+                    or acc_id.startswith("EXT-")
+                    or acc_id.startswith("MERCHANT-")
+                    or acc_id.startswith("ECOM-")):
+                is_boundary = True
+
+            if is_boundary:
+                nodes[acc_id] = _node(
+                    acc_id, hop=_hop, risk_level="BOUNDARY",
+                    legitimate_business=False, is_boundary=True,
+                    boundary_type=_boundary_type_for(acc_id),
+                    boundary_label=_boundary_label(acc_id, amount_arrived),
+                    rules=[], inflow=amount_arrived, outflow=0.0,
+                )
+                inflow_traced[acc_id] = inflow_traced.get(acc_id, 0.0) + amount_arrived
+                continue
+
+            if acc_id not in nodes:
+                nodes[acc_id] = _node(
+                    acc_id, hop=_hop, risk_level=None,
+                    legitimate_business=False, is_boundary=False,
+                    boundary_type=None, boundary_label=None,
+                    rules=[], inflow=0.0, outflow=0.0,
+                )
+            inflow_traced[acc_id] = inflow_traced.get(acc_id, 0.0) + amount_arrived
+            arrivals.setdefault(acc_id, arrival_time.isoformat())
+            visited_order.append(acc_id)
+
+            pools.setdefault(acc_id, []).append([arrival_time.isoformat(), amount_arrived])
+
+            hop_end = arrival_time + timedelta(hours=HOP_WINDOW_HOURS)
+            outgoing = [
+                tx for tx in transactions
+                if tx["from"] == acc_id
+                and arrival_time < _dt(tx["timestamp"]) <= min(hop_end, as_of)
+            ]
+            outgoing.sort(key=lambda t: t["timestamp"])
+
+            remaining = amount_arrived
+            for tx in outgoing:
+                if remaining <= 0:
+                    break
+                is_channel_boundary = tx["channel"] in (
+                    "momo_cashout", "interbank_transfer",
+                    "card_purchase", "ecommerce_settlement",
+                )
+                dest_in_accounts = tx["to"] in accounts
+                traced = min(tx["amount"], remaining)
+                if traced <= 0:
+                    continue
+                remaining -= traced
+                outflow_traced[acc_id] = outflow_traced.get(acc_id, 0.0) + traced
+
+                dest_boundary = (
+                    is_channel_boundary
+                    or not dest_in_accounts
+                    or tx["to"].startswith("MOMO-")
+                    or tx["to"].startswith("EXT-")
+                    or tx["to"].startswith("MERCHANT-")
+                    or tx["to"].startswith("ECOM-")
+                )
+
+                _emit_edge(edges, tx, from_id=acc_id, to_id=tx["to"],
+                           traced_amount=traced, hop=nodes[acc_id]["hop"] + 1,
+                           channel_override=(
+                               "momo_cashout" if is_channel_boundary
+                               and tx["channel"] == "momo_cashout"
+                               else tx["channel"]
+                           ))
+
+                if dest_boundary:
+                    if tx["to"] not in nodes:
+                        nodes[tx["to"]] = _node(
+                            tx["to"],
+                            hop=nodes[acc_id]["hop"] + 1,
+                            risk_level="BOUNDARY",
+                            legitimate_business=False, is_boundary=True,
+                            boundary_type=_boundary_type_for(tx["to"], tx["channel"]),
+                            boundary_label=_boundary_label(tx["to"], traced),
+                            rules=[], inflow=traced, outflow=0.0,
+                        )
+                        inflow_traced[tx["to"]] = inflow_traced.get(tx["to"], 0.0) + traced
+                    else:
+                        nodes[tx["to"]]["inflow_traced"] = round(
+                            nodes[tx["to"]].get("inflow_traced", 0.0) + traced, 2)
+                        inflow_traced[tx["to"]] = inflow_traced.get(tx["to"], 0.0) + traced
+                else:
+                    if tx["to"] not in seen_nodes:
+                        seen_nodes.add(tx["to"])
+                        next_frontier.append((tx["to"], _dt(tx["timestamp"]), traced))
+                    else:
+                        inflow_traced[tx["to"]] = inflow_traced.get(tx["to"], 0.0) + traced
+                        pools.setdefault(tx["to"], []).append([tx["timestamp"], traced])
+
+        frontier = next_frontier
+        if not frontier:
+            break
+
+    # ---- fill node scalars ----
+    for acc_id, node in nodes.items():
+        node["inflow_traced"] = round(inflow_traced.get(acc_id, 0.0), 2)
+        node["outflow_traced"] = round(outflow_traced.get(acc_id, 0.0), 2)
+        node["estimated_held"] = round(node["inflow_traced"] - node["outflow_traced"], 2)
+        if node["estimated_held"] < 0:
+            node["estimated_held"] = 0.0
+
+    # ---- scoring rules on non-boundary, non-victim nodes ----
+    for acc_id, node in nodes.items():
+        if node["is_boundary"] or node["risk_level"] == "VICTIM":
+            continue
+        acc = accounts.get(acc_id)
+        if acc is None:
+            continue
+        inflow_time_iso = arrivals.get(acc_id)
+        inflow_time = _dt(inflow_time_iso) if inflow_time_iso else as_of
+
+        rules_fired = []
+
+        outflows = [tx for tx in transactions if tx["from"] == acc_id]
+        rc = rule_rapid_cashout(inflow_time, node["inflow_traced"], outflows)
+        if rc:
+            rules_fired.append({"label": rc[0], "reason": rc[1]})
+
+        na = rule_new_account(acc, inflow_time)
+        if na:
+            rules_fired.append({"label": na[0], "reason": na[1]})
+
+        rm = rule_repeat_mule(acc_id, fraud_reports, stored_case_trails, as_of)
+        if rm:
+            rules_fired.append({"label": rm[0], "reason": rm[1]})
+
+        repeat_mule_fired = any(r["label"] == "Repeat Mule Account"
+                                for r in rules_fired)
+
+        # Settled-deposit safeguard: a large cheque/bank deposit inside the
+        # window suggests the account's own money rather than the disputed
+        # trail. Do not fire on a repeat mule.
+        sd = rule_settled_deposit(acc_id, transactions, as_of)
+        settled_deposit = bool(sd)
+        if sd:
+            rules_fired.append({"label": sd[0], "reason": sd[1]})
+
+        legit = (rule_established_business(acc, transactions, as_of)
+                 or settled_deposit)
+        # never suppress a repeat mule
+        if legit and repeat_mule_fired:
+            legit = False
+        node["legitimate_business"] = legit
+
+        if legit:
+            node["risk_level"] = "SUPPRESSED"
+        elif len(rules_fired) >= 2:
+            node["risk_level"] = "HIGH"
+        elif len(rules_fired) == 1:
+            node["risk_level"] = "MEDIUM"
+        else:
+            node["risk_level"] = "NONE"
+
+        node["rules"] = rules_fired
+
+    # ---- freeze priority ----
+    _rank_priorities(nodes, disputed_amount)
+
+    # ---- summary ----
+    held_in_gcb = sum(n["estimated_held"] for n in nodes.values()
+                      if not n["is_boundary"] and n["risk_level"] != "VICTIM")
+    freezable = sum(n["estimated_held"] for n in nodes.values()
+                    if not n["is_boundary"] and n["risk_level"] != "VICTIM"
+                    and not n["legitimate_business"])
+    escalation_only = sum(n["estimated_held"] for n in nodes.values()
+                          if n["legitimate_business"])
+    exited_gcb = sum(n["inflow_traced"] for n in nodes.values() if n["is_boundary"])
+
+    first_transfer = min((_dt(d["timestamp"]) for d in disputed), default=as_of)
+    minutes_since = int((as_of - first_transfer).total_seconds() // 60)
+
+    summary = {
+        "disputed_amount": round(disputed_amount, 2),
+        "held_in_gcb": round(held_in_gcb, 2),
+        "freezable_amount": round(freezable, 2),
+        "escalation_only_amount": round(escalation_only, 2),
+        "secured_amount": 0.0,
+        "exited_gcb": round(exited_gcb, 2),
+        "minutes_since_first_transfer": minutes_since,
+    }
+
+    return {
+        "victim": {
+            "account_id": victim_account_id,
+            "display_number": format_account(victim_account_id),
+            "name": victim["name"],
+            "branch_name": branch_name(victim_account_id),
+            "class_name": class_name(victim_account_id),
+        },
+        "as_of": as_of.replace(microsecond=0).isoformat(),
+        "lookback_hours": LOOKBACK_HOURS,
+        "candidate_transfers": [{
+            "tx_id": t["id"],
+            "to": t["to"],
+            "to_name": accounts.get(t["to"], {}).get("name", t["to"]),
+            "amount": t["amount"],
+            "timestamp": t["timestamp"],
+            "channel": t["channel"],
+            "is_disputed": t["id"] in disputed_ids,
+        } for t in candidates],
+        "disputed_tx_ids": [t["id"] for t in disputed],
+        "nodes": list(nodes.values()),
+        "edges": edges,
+        "summary": summary,
+    }
+
+
+# ---------------------------------------------------------------------------
+# helpers
+# ---------------------------------------------------------------------------
+def _node(acc_id, hop, risk_level, legitimate_business, is_boundary,
+          boundary_type, boundary_label, rules, inflow, outflow):
+    return {
+        "account_id": acc_id,
+        "display_number": format_account(acc_id),
+        "name": _name_for(acc_id),
+        "account_type": _type_for(acc_id),
+        "branch_name": branch_name(acc_id) if not is_boundary else None,
+        "hop": hop,
+        "risk_level": risk_level,
+        "legitimate_business": legitimate_business,
+        "is_boundary": is_boundary,
+        "boundary_type": boundary_type,
+        "boundary_label": boundary_label,
+        "inflow_traced": round(inflow, 2),
+        "outflow_traced": round(outflow, 2),
+        "estimated_held": round(inflow - outflow, 2),
+        "rules": rules,
+        "freeze_status": "none",
+        "freeze": None,
+        "priority_rank": None,
+        "recommendation_reason": None,
+        "allowed_actions": [],
+    }
+
+
+def _name_for(acc_id):
+    if acc_id.startswith("MOMO-"):
+        return f"Mobile Money Wallet {acc_id.split('-', 1)[1][:4]}…"
+    if acc_id.startswith("MERCHANT-"):
+        return f"Merchant — {acc_id.split('-', 1)[1]}"
+    if acc_id.startswith("ECOM-"):
+        return f"E-commerce merchant {acc_id.split('-', 1)[1]}"
+    if acc_id.startswith("EXT-"):
+        return "External Bank Account"
+    accounts, _, _ = _load()
+    return accounts.get(acc_id, {}).get("name", acc_id)
+
+
+def _type_for(acc_id):
+    if (acc_id.startswith("MOMO-") or acc_id.startswith("EXT-")
+            or acc_id.startswith("MERCHANT-") or acc_id.startswith("ECOM-")):
+        return "external"
+    accounts, _, _ = _load()
+    return accounts.get(acc_id, {}).get("type", "unknown")
+
+
+def _boundary_type_for(acc_id, channel=None):
+    if acc_id.startswith("MOMO-") or channel == "momo_cashout":
+        return "mobile_money"
+    if (acc_id.startswith("MERCHANT-") or acc_id.startswith("ECOM-")
+            or channel in ("card_purchase", "ecommerce_settlement")):
+        return "merchant"
+    return "external_bank"
+
+
+def _boundary_label(acc_id, amount):
+    if acc_id.startswith("MOMO-") or acc_id == "MOMO-0244123456":
+        return f"Left GCB via mobile money — GHS {amount:,.2f} — Phase 2 limit"
+    if acc_id.startswith("MERCHANT-") or acc_id.startswith("ECOM-"):
+        return (f"Left GCB via card / e-commerce settlement — "
+                f"GHS {amount:,.2f} — card rails")
+    return f"Left GCB via interbank transfer — GHS {amount:,.2f} — Phase 2 limit"
+
+
+def _emit_edge(edges, tx, from_id, to_id, traced_amount, hop,
+               channel_override=None):
+    edges.append({
+        "tx_id": tx["id"],
+        "from": from_id,
+        "to": to_id,
+        "amount": tx["amount"],
+        "traced_amount": round(traced_amount, 2),
+        "timestamp": tx["timestamp"],
+        "channel": channel_override or tx["channel"],
+        "hop": hop,
+    })
+
+
+def _rank_priorities(nodes, disputed_amount):
+    ranked = []
+    for n in nodes.values():
+        if n["is_boundary"] or n["risk_level"] == "VICTIM":
+            continue
+        if n["legitimate_business"]:
+            continue
+        weight = RISK_WEIGHTS.get(n["risk_level"], 0.0)
+        if n["estimated_held"] <= 0:
+            continue
+        n["_priority_score"] = n["estimated_held"] * weight
+        ranked.append(n)
+    ranked.sort(key=lambda x: x["_priority_score"], reverse=True)
+    for i, n in enumerate(ranked, start=1):
+        n["priority_rank"] = i
+        if i == 1:
+            pct = (n["estimated_held"] / disputed_amount * 100) if disputed_amount else 0
+            n["recommendation_reason"] = (
+                f"Holds an estimated GHS {n['estimated_held']:,.2f} "
+                f"({pct:.0f}% of the disputed amount)."
+            )
+    for n in nodes.values():
+        n.pop("_priority_score", None)

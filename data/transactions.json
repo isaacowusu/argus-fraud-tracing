@@ -1,0 +1,706 @@
+[
+  {
+    "id": "TX-1001",
+    "from": "2061010000001",
+    "to": "2011010000002",
+    "amount": 4800.0,
+    "timestamp": "2026-12-17T20:26:01",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1002",
+    "from": "2011010000002",
+    "to": "2171410000003",
+    "amount": 4500.0,
+    "timestamp": "2026-12-17T20:31:01",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1003",
+    "from": "2171410000003",
+    "to": "2011010000004",
+    "amount": 4300.0,
+    "timestamp": "2026-12-17T20:36:01",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1004",
+    "from": "2011010000004",
+    "to": "MOMO-0244123456",
+    "amount": 200.0,
+    "timestamp": "2026-12-17T21:05:01",
+    "channel": "momo_cashout"
+  },
+  {
+    "id": "TX-1005",
+    "from": "2061010000010",
+    "to": "1071010000011",
+    "amount": 2500.0,
+    "timestamp": "2026-12-17T20:40:01",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1006",
+    "from": "1071010000011",
+    "to": "2061410000012",
+    "amount": 2400.0,
+    "timestamp": "2026-12-17T20:44:01",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1007",
+    "from": "2061410000012",
+    "to": "2061410000013",
+    "amount": 2300.0,
+    "timestamp": "2026-12-17T20:50:01",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1008",
+    "from": "2061010000001",
+    "to": "MERCHANT-AMAZON-UK",
+    "amount": 1200.0,
+    "timestamp": "2026-12-17T20:48:01",
+    "channel": "card_purchase"
+  },
+  {
+    "id": "TX-1009",
+    "from": "2061010028105",
+    "to": "2011010010001",
+    "amount": 400.0,
+    "timestamp": "2026-12-17T20:52:01",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1010",
+    "from": "2061010028105",
+    "to": "2061410010002",
+    "amount": 400.0,
+    "timestamp": "2026-12-17T20:52:08",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1011",
+    "from": "2061010028105",
+    "to": "1071010010003",
+    "amount": 400.0,
+    "timestamp": "2026-12-17T20:52:15",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1012",
+    "from": "2061010028105",
+    "to": "2171410010004",
+    "amount": 400.0,
+    "timestamp": "2026-12-17T20:52:22",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1013",
+    "from": "2061010028105",
+    "to": "2011010010001",
+    "amount": 400.0,
+    "timestamp": "2026-12-17T20:52:29",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1014",
+    "from": "2061010028105",
+    "to": "2061410010002",
+    "amount": 400.0,
+    "timestamp": "2026-12-17T20:52:36",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1015",
+    "from": "2061010028105",
+    "to": "1071010010003",
+    "amount": 400.0,
+    "timestamp": "2026-12-17T20:52:43",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1016",
+    "from": "2061010028105",
+    "to": "2171410010004",
+    "amount": 400.0,
+    "timestamp": "2026-12-17T20:52:50",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1017",
+    "from": "2061010028105",
+    "to": "2011010010001",
+    "amount": 400.0,
+    "timestamp": "2026-12-17T20:52:57",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1018",
+    "from": "2061010028105",
+    "to": "2061410010002",
+    "amount": 400.0,
+    "timestamp": "2026-12-17T20:53:04",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1019",
+    "from": "2061010028105",
+    "to": "1071010010003",
+    "amount": 400.0,
+    "timestamp": "2026-12-17T20:53:11",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1020",
+    "from": "2061010028105",
+    "to": "2171410010004",
+    "amount": 400.0,
+    "timestamp": "2026-12-17T20:53:18",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1021",
+    "from": "2171410010004",
+    "to": "EXT-CALBANK-0001",
+    "amount": 1100.0,
+    "timestamp": "2026-12-17T20:54:11",
+    "channel": "interbank_transfer"
+  },
+  {
+    "id": "TX-1022",
+    "from": "2011010010001",
+    "to": "2061010000020",
+    "amount": 900.0,
+    "timestamp": "2026-12-17T20:55:01",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1023",
+    "from": "2171410000003",
+    "to": "EXT-CALBANK-0001",
+    "amount": 3500.0,
+    "timestamp": "2026-12-17T20:47:01",
+    "channel": "interbank_transfer"
+  },
+  {
+    "id": "TX-1024",
+    "from": "2061410000012",
+    "to": "2061410000013",
+    "amount": 4485.59,
+    "timestamp": "2026-10-18T22:10:01",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1025",
+    "from": "2061410000028",
+    "to": "2061410000012",
+    "amount": 719.09,
+    "timestamp": "2026-10-18T23:10:01",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1026",
+    "from": "2061410000013",
+    "to": "2061410000029",
+    "amount": 2058.03,
+    "timestamp": "2026-10-18T22:10:01",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1027",
+    "from": "2061410000012",
+    "to": "2061410000013",
+    "amount": 4642.14,
+    "timestamp": "2026-10-24T02:10:01",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1028",
+    "from": "2061410000028",
+    "to": "2061410000012",
+    "amount": 260.86,
+    "timestamp": "2026-10-24T01:10:01",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1029",
+    "from": "2061410000012",
+    "to": "2061410000013",
+    "amount": 1933.49,
+    "timestamp": "2026-10-28T22:10:01",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1030",
+    "from": "2061410000028",
+    "to": "2061410000012",
+    "amount": 353.05,
+    "timestamp": "2026-10-29T02:10:01",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1031",
+    "from": "2061410000013",
+    "to": "2061410000029",
+    "amount": 3005.05,
+    "timestamp": "2026-10-29T02:10:01",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1032",
+    "from": "2061410000012",
+    "to": "2061410000013",
+    "amount": 2635.12,
+    "timestamp": "2026-11-03T02:10:01",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1033",
+    "from": "2061410000028",
+    "to": "2061410000012",
+    "amount": 493.66,
+    "timestamp": "2026-11-03T01:10:01",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1034",
+    "from": "2061410000012",
+    "to": "2061410000013",
+    "amount": 4274.92,
+    "timestamp": "2026-11-07T22:10:01",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1035",
+    "from": "2061410000028",
+    "to": "2061410000012",
+    "amount": 731.17,
+    "timestamp": "2026-11-07T23:10:01",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1036",
+    "from": "2061410000013",
+    "to": "2061410000029",
+    "amount": 3245.35,
+    "timestamp": "2026-11-08T00:10:01",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1037",
+    "from": "2061410000012",
+    "to": "2061410000013",
+    "amount": 2967.06,
+    "timestamp": "2026-11-12T23:10:01",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1038",
+    "from": "2061410000028",
+    "to": "2061410000012",
+    "amount": 870.05,
+    "timestamp": "2026-11-13T00:10:01",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1039",
+    "from": "2061410000012",
+    "to": "2061410000013",
+    "amount": 2229.28,
+    "timestamp": "2026-11-18T01:10:01",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1040",
+    "from": "2061410000028",
+    "to": "2061410000012",
+    "amount": 267.7,
+    "timestamp": "2026-11-18T00:10:01",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1041",
+    "from": "2061410000013",
+    "to": "2061410000029",
+    "amount": 3009.32,
+    "timestamp": "2026-11-17T22:10:01",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1042",
+    "from": "2061410000012",
+    "to": "2061410000013",
+    "amount": 4864.87,
+    "timestamp": "2026-11-23T02:10:01",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1043",
+    "from": "2061410000028",
+    "to": "2061410000012",
+    "amount": 287.38,
+    "timestamp": "2026-11-23T01:10:01",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1044",
+    "from": "2061410000012",
+    "to": "2061410000013",
+    "amount": 2130.96,
+    "timestamp": "2026-11-28T00:10:01",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1045",
+    "from": "2061410000028",
+    "to": "2061410000012",
+    "amount": 780.58,
+    "timestamp": "2026-11-28T02:10:01",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1046",
+    "from": "2061410000013",
+    "to": "2061410000029",
+    "amount": 3713.63,
+    "timestamp": "2026-11-28T00:10:01",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1047",
+    "from": "2061410000012",
+    "to": "2061410000013",
+    "amount": 4224.88,
+    "timestamp": "2026-12-02T22:10:01",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1048",
+    "from": "2061410000028",
+    "to": "2061410000012",
+    "amount": 232.08,
+    "timestamp": "2026-12-02T23:10:01",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1049",
+    "from": "2061410000012",
+    "to": "2061410000013",
+    "amount": 5046.89,
+    "timestamp": "2026-12-07T22:10:01",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1050",
+    "from": "2061410000028",
+    "to": "2061410000012",
+    "amount": 798.72,
+    "timestamp": "2026-12-07T22:10:01",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1051",
+    "from": "2061410000013",
+    "to": "2061410000029",
+    "amount": 2450.32,
+    "timestamp": "2026-12-08T01:10:01",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1052",
+    "from": "2061410000012",
+    "to": "2061410000013",
+    "amount": 4469.87,
+    "timestamp": "2026-12-13T00:10:01",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1053",
+    "from": "2061410000028",
+    "to": "2061410000012",
+    "amount": 313.86,
+    "timestamp": "2026-12-13T00:10:01",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1054",
+    "from": "2061010000023",
+    "to": "2221010000025",
+    "amount": 348.1,
+    "timestamp": "2026-11-30T17:20:48",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1055",
+    "from": "2171010000021",
+    "to": "1071010000024",
+    "amount": 369.98,
+    "timestamp": "2026-11-09T05:05:26",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1056",
+    "from": "2011010000022",
+    "to": "2061010000023",
+    "amount": 327.2,
+    "timestamp": "2026-11-24T03:25:41",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1057",
+    "from": "2061010000023",
+    "to": "2221010000025",
+    "amount": 392.48,
+    "timestamp": "2026-11-27T09:03:26",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1058",
+    "from": "2061010000023",
+    "to": "1071010000026",
+    "amount": 212.56,
+    "timestamp": "2026-12-14T11:45:53",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1059",
+    "from": "2171010000021",
+    "to": "2221010000027",
+    "amount": 440.66,
+    "timestamp": "2026-10-23T22:31:25",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1060",
+    "from": "2221010000025",
+    "to": "2171010000021",
+    "amount": 444.65,
+    "timestamp": "2026-11-08T00:30:51",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1061",
+    "from": "2221010000027",
+    "to": "2171010000021",
+    "amount": 377.59,
+    "timestamp": "2026-11-30T21:01:30",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1062",
+    "from": "1071010000024",
+    "to": "2221010000025",
+    "amount": 300.1,
+    "timestamp": "2026-11-12T03:27:29",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1063",
+    "from": "2221010000025",
+    "to": "2171010000021",
+    "amount": 264.57,
+    "timestamp": "2026-10-19T00:47:17",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1064",
+    "from": "2171010000021",
+    "to": "1071010000026",
+    "amount": 93.36,
+    "timestamp": "2026-12-13T14:53:55",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1065",
+    "from": "2011010000022",
+    "to": "1071010000026",
+    "amount": 50.49,
+    "timestamp": "2026-11-06T13:08:16",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1066",
+    "from": "1071010000026",
+    "to": "1071010000024",
+    "amount": 140.68,
+    "timestamp": "2026-10-19T02:03:45",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1067",
+    "from": "2061010000020",
+    "to": "2221010000025",
+    "amount": 444.7,
+    "timestamp": "2026-11-04T04:33:24",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1068",
+    "from": "1071010000024",
+    "to": "1071010000026",
+    "amount": 160.88,
+    "timestamp": "2026-11-08T21:08:23",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1069",
+    "from": "2011010000022",
+    "to": "2061010000023",
+    "amount": 440.41,
+    "timestamp": "2026-12-16T03:50:37",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1070",
+    "from": "1071010000024",
+    "to": "2221010000027",
+    "amount": 458.06,
+    "timestamp": "2026-11-01T18:50:19",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1071",
+    "from": "1071010000024",
+    "to": "1071010000026",
+    "amount": 115.48,
+    "timestamp": "2026-11-08T23:26:54",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1072",
+    "from": "2221010000025",
+    "to": "1071010000026",
+    "amount": 462.77,
+    "timestamp": "2026-12-06T21:32:07",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1073",
+    "from": "2061010000020",
+    "to": "1071010000024",
+    "amount": 73.7,
+    "timestamp": "2026-11-27T10:02:06",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1074",
+    "from": "2221010000025",
+    "to": "1071010000026",
+    "amount": 47.8,
+    "timestamp": "2026-10-30T04:12:18",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1075",
+    "from": "2171010000021",
+    "to": "2061010000020",
+    "amount": 53.22,
+    "timestamp": "2026-11-03T12:42:07",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1076",
+    "from": "2011010000022",
+    "to": "2171010000021",
+    "amount": 99.26,
+    "timestamp": "2026-11-07T18:17:36",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1077",
+    "from": "1071010000026",
+    "to": "2171010000021",
+    "amount": 370.37,
+    "timestamp": "2026-10-23T00:10:20",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1078",
+    "from": "2061010000023",
+    "to": "2221010000025",
+    "amount": 331.94,
+    "timestamp": "2026-11-28T02:49:02",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1079",
+    "from": "2221010000027",
+    "to": "1071010000024",
+    "amount": 127.85,
+    "timestamp": "2026-11-19T23:01:49",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1080",
+    "from": "2221010000025",
+    "to": "2061010000020",
+    "amount": 302.45,
+    "timestamp": "2026-11-11T22:56:53",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1081",
+    "from": "2061010000020",
+    "to": "2221010000027",
+    "amount": 129.89,
+    "timestamp": "2026-11-04T23:18:29",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1082",
+    "from": "2061010000020",
+    "to": "1071010000026",
+    "amount": 134.24,
+    "timestamp": "2026-11-27T00:42:43",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1083",
+    "from": "2221010000027",
+    "to": "2171010000021",
+    "amount": 469.05,
+    "timestamp": "2026-11-14T19:18:57",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1084",
+    "from": "2221010000027",
+    "to": "2171010000021",
+    "amount": 215.39,
+    "timestamp": "2026-10-31T10:42:40",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1085",
+    "from": "2171010000021",
+    "to": "2061010000020",
+    "amount": 223.32,
+    "timestamp": "2026-11-07T19:35:18",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1086",
+    "from": "2221010000027",
+    "to": "1071010000026",
+    "amount": 333.66,
+    "timestamp": "2026-11-03T16:49:40",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1087",
+    "from": "2171010000021",
+    "to": "2061010000020",
+    "amount": 404.28,
+    "timestamp": "2026-11-22T19:32:11",
+    "channel": "internal_transfer"
+  },
+  {
+    "id": "TX-1088",
+    "from": "2171010000021",
+    "to": "2221010000027",
+    "amount": 235.33,
+    "timestamp": "2026-12-05T03:36:28",
+    "channel": "internal_transfer"
+  }
+]

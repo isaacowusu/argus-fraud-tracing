@@ -1,0 +1,400 @@
+/* JioBharat-style feature phone with a full-colour LCD.
+   No frameworks, no CDNs, no webfonts. */
+
+:root{
+  /* body */
+  --body:#1a1c1f;               /* matte black main body */
+  --body-top:#22252a;           /* subtle highlight at top */
+  --body-shadow:#0a0b0d;
+
+  /* LCD — colour screen */
+  --lcd-bg-top:#3b6fb5;         /* wallpaper top */
+  --lcd-bg-bot:#1e3a6b;         /* wallpaper bottom */
+  --lcd-paper:#eef1f4;          /* text-state background (paper) */
+  --lcd-paper-ink:#111418;      /* text-state ink */
+  --lcd-status-bg:#2a4d8a;      /* blue status bar */
+  --lcd-status-ink:#eaf1fb;
+  --lcd-softband:#dfe5ec;       /* softkey band background */
+  --lcd-softband-ink:#1c2430;   /* softkey band text */
+
+  /* keys */
+  --key-num-top:#3b3e44;
+  --key-num:#2b2e33;
+  --key-shadow:#0d0e11;
+
+  /* call / end */
+  --call:#1ea54b;
+  --call-top:#37c264;
+  --end:#c1392b;
+  --end-top:#dc5241;
+
+  /* brand plate */
+  --plate-ink:#ffffff;
+
+  /* nav circle */
+  --nav-outer:#4b4f57;
+  --nav-inner:#8c919a;
+  --nav-dish:#5c626b;
+
+  /* accents */
+  --accent:#c9962b;
+}
+
+*{box-sizing:border-box}
+html,body{
+  margin:0;padding:0;
+  background:#0b1220;color:#e2e8f0;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+
+.sim-banner{
+  text-align:center;font-size:11px;letter-spacing:2px;text-transform:uppercase;
+  padding:6px 0;background:var(--accent);color:#0b1220;font-weight:700;
+}
+
+.sim-grid{
+  display:grid;
+  grid-template-columns:minmax(260px,1fr) auto minmax(260px,1fr);
+  gap:20px;padding:20px;max-width:1440px;margin:0 auto;align-items:start;
+}
+@media (max-width:900px){
+  .sim-grid{grid-template-columns:1fr;}
+  .phone-wrap{order:-1}
+}
+
+.panel{
+  background:#121c33;border:1px solid rgba(255,255,255,.06);
+  border-radius:14px;padding:14px;
+}
+.panel h2{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;
+  color:var(--accent);margin:0 0 10px}
+.panel h3{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;
+  color:var(--accent);margin:14px 0 6px}
+.panel p{font-size:12px;line-height:1.5;color:#cbd5e1;margin:0 0 6px}
+.panel code{background:rgba(255,255,255,.06);padding:1px 5px;border-radius:4px;
+  font-size:11px;color:#f1d9cf}
+
+/* =====================================================================
+   PHONE BODY
+   ===================================================================== */
+.phone-wrap{display:flex;justify-content:center;align-items:flex-start}
+
+.phone{
+  width:300px;
+  max-width:100%;
+  padding:10px 10px 16px;
+  background:
+    linear-gradient(180deg,
+      var(--body-top) 0%,
+      var(--body) 12%,
+      var(--body) 88%,
+      #14161a 100%);
+  border-radius:24px 24px 22px 22px;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.06),
+    inset 0 -2px 0 rgba(0,0,0,.5),
+    0 10px 0 var(--body-shadow),
+    0 22px 50px rgba(0,0,0,.6);
+  display:flex;flex-direction:column;gap:6px;
+  position:relative;
+}
+
+/* --- earpiece slit --- */
+.phone-speaker{
+  width:70px;height:4px;border-radius:2px;
+  background:#0b0c0e;
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.05);
+  margin:6px auto 8px;
+}
+
+/* =====================================================================
+   LCD — full-colour panel
+   ===================================================================== */
+.lcd{
+  background:
+    radial-gradient(circle at 70% 35%, rgba(255,255,255,.10), transparent 55%),
+    radial-gradient(circle at 25% 70%, rgba(138,180,240,.10), transparent 60%),
+    linear-gradient(180deg, var(--lcd-bg-top), var(--lcd-bg-bot));
+  color:#ffffff;
+  border-radius:6px;
+  min-height:250px;
+  display:flex;flex-direction:column;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:13px;line-height:1.35;
+  position:relative;
+  overflow:hidden;
+}
+
+/* LCD-paper mode: applied by JS-free state via .lcd-body wrapper */
+.lcd.paper{
+  background:#f3f5f7;
+  color:var(--lcd-paper-ink);
+}
+.lcd.paper .lcd-status{
+  background:var(--lcd-status-bg);
+  color:var(--lcd-status-ink);
+}
+.lcd.paper .lcd-body{ color:var(--lcd-paper-ink); }
+
+/* status bar */
+.lcd-status{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:10px;letter-spacing:.5px;
+  background:var(--lcd-status-bg);color:var(--lcd-status-ink);
+  padding:4px 8px;
+}
+.lcd-status-right{
+  display:flex;align-items:center;gap:6px;
+}
+.lcd-volte{
+  font-size:9px;letter-spacing:.4px;
+  padding:0 3px;border-radius:3px;
+  background:rgba(255,255,255,.18);
+}
+
+/* body */
+.lcd-body{
+  flex:1;overflow-y:auto;white-space:pre-wrap;word-break:break-word;
+  padding:10px 10px 4px;
+  color:#eaf1fb;
+}
+
+/* idle wallpaper state — big clock like the Jio screen */
+.lcd-clock{
+  font-size:34px;text-align:center;font-weight:800;
+  margin-top:24px;color:#fff;
+  letter-spacing:0;
+}
+.lcd-clock small{
+  font-size:14px;font-weight:700;margin-left:2px;
+  vertical-align:baseline;
+}
+.lcd-date{
+  text-align:center;font-size:12px;margin-top:2px;color:#eaf1fb;
+}
+.lcd-dial{
+  text-align:center;font-size:20px;letter-spacing:3px;
+  margin-top:16px;min-height:24px;font-weight:700;color:#fff;
+}
+.lcd-hint{
+  color:rgba(234,241,251,.65);font-size:11px;text-align:center;margin-top:14px;
+}
+.lcd-input{
+  border-bottom:1px solid rgba(255,255,255,.5);
+  padding:2px 0;min-height:18px;margin-top:8px;
+}
+.lcd-caret{animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* softkey band */
+.lcd-softkeys{
+  display:flex;justify-content:space-between;
+  font-size:11px;text-transform:uppercase;letter-spacing:.4px;
+  background:var(--lcd-softband);color:var(--lcd-softband-ink);
+  padding:6px 10px;font-weight:600;
+}
+
+/* =====================================================================
+   Brand plate — solid black band with white wordmark
+   ===================================================================== */
+.phone-plate{
+  text-align:center;
+  padding:10px 0 8px;
+  background:#000;
+  border-radius:2px;
+}
+.phone-plate .plate-word{
+  font-family:ui-sans-serif, system-ui, "Helvetica Neue", Arial, sans-serif;
+  font-size:14px;letter-spacing:1px;font-weight:600;
+  color:var(--plate-ink);
+}
+
+/* thin divider above nav row */
+.phone-divider{
+  height:1px;background:rgba(255,255,255,.06);margin:2px 4px 4px;
+}
+
+/* =====================================================================
+   Softkey row + big circular nav
+   ===================================================================== */
+.phone-softrow{
+  position:relative;
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+  padding:4px 6px;
+}
+.key.soft{
+  appearance:none;border:0;cursor:pointer;
+  background:transparent;color:#dfe4ea;
+  font-size:16px;font-weight:700;
+  min-height:36px;min-width:36px;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:8px;
+}
+.key.soft:active{background:rgba(255,255,255,.08)}
+
+/* the big centre circle */
+.key.navcircle{
+  appearance:none;border:0;cursor:pointer;
+  width:60px;height:60px;border-radius:50%;
+  background:
+    radial-gradient(circle at 50% 40%, #54585f 0%, var(--nav-outer) 55%, #2f3339 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,.15),
+    inset 0 -3px 0 rgba(0,0,0,.4),
+    0 3px 0 #0b0d10;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+  padding:0;
+}
+.key.navcircle .navcircle-inner{
+  width:36px;height:36px;border-radius:50%;
+  background:radial-gradient(circle at 50% 40%, var(--nav-inner) 0%, var(--nav-dish) 70%);
+  box-shadow:
+    inset 0 2px 3px rgba(0,0,0,.45),
+    inset 0 -1px 0 rgba(255,255,255,.15);
+}
+.key.navcircle:active{
+  transform:translateY(2px);
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,.15),
+    inset 0 -2px 0 rgba(0,0,0,.4),
+    0 1px 0 #0b0d10;
+}
+
+/* hidden d-pad directions for JS bindings and a11y */
+.phone-navdirs{
+  position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);
+}
+
+/* =====================================================================
+   Call / End row
+   ===================================================================== */
+.phone-callrow{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;
+  padding:0 6px;
+}
+.key.call, .key.end{
+  appearance:none;border:0;cursor:pointer;
+  min-height:36px;
+  font-size:16px;font-weight:700;color:#fff;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.18),
+    0 3px 0 var(--key-shadow);
+  display:flex;align-items:center;justify-content:center;
+  border-radius:8px;
+}
+.key.call{background:linear-gradient(180deg,var(--call-top),var(--call))}
+.key.end {background:linear-gradient(180deg,var(--end-top),var(--end))}
+.key.call:active,.key.end:active{
+  transform:translateY(2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.18),
+    0 1px 0 var(--key-shadow);
+}
+
+/* =====================================================================
+   Numeric keypad — 3 x 4
+   ===================================================================== */
+.phone-keys{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:5px;
+  padding:6px 4px 4px;
+}
+.key.num{
+  appearance:none;border:0;cursor:pointer;color:#f1f4f8;
+  background:linear-gradient(180deg,var(--key-num-top),var(--key-num));
+  border-radius:8px;
+  padding:8px 0 6px;
+  font-family:inherit;font-size:17px;font-weight:600;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.14),
+    0 3px 0 var(--key-shadow);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:44px;touch-action:manipulation;
+}
+.key.num:active,.key.num.pressed{
+  transform:translateY(2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.14),
+    0 1px 0 var(--key-shadow);
+}
+.key.num span{
+  font-size:8px;letter-spacing:.5px;color:#b6bcc5;margin-top:1px;font-weight:500;
+}
+
+/* =====================================================================
+   Bottom row — clear key
+   ===================================================================== */
+.phone-bottomrow{
+  display:flex;justify-content:center;padding:4px 4px 0;
+}
+.key.clear{
+  appearance:none;border:0;cursor:pointer;
+  background:linear-gradient(180deg,#3a3e45,#22262b);
+  color:#dce2ea;
+  min-height:32px;min-width:80px;
+  border-radius:8px;
+  font-size:12px;font-weight:600;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.12),
+    0 3px 0 var(--key-shadow);
+  display:flex;align-items:center;justify-content:center;
+}
+.key.clear:active{
+  transform:translateY(2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.12),
+    0 1px 0 var(--key-shadow);
+}
+
+/* =====================================================================
+   SIM & Scenarios
+   ===================================================================== */
+.sim label{display:block;font-size:11px;text-transform:uppercase;
+  letter-spacing:1px;color:#94a3b8;margin:10px 0 4px}
+.sim select{width:100%;background:#0b1220;color:#e2e8f0;
+  border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:8px;
+  font-family:inherit;font-size:13px}
+.toggle{display:flex;align-items:center;gap:8px;font-size:12px;margin:10px 0;
+  color:#cbd5e1;text-transform:none;letter-spacing:0}
+.pin-hint{font-size:12px;color:#f1d9cf;background:rgba(201,150,43,.12);
+  border:1px solid rgba(201,150,43,.35);border-radius:8px;padding:6px 8px;
+  margin-bottom:8px}
+.script{margin-top:14px;padding-top:10px;
+  border-top:1px solid rgba(255,255,255,.06)}
+.latest-case{margin-top:12px;padding:10px;background:rgba(58,125,92,.15);
+  border:1px solid rgba(58,125,92,.5);border-radius:8px;font-size:12px}
+.latest-case a{color:#bfe6cf;text-decoration:underline}
+
+/* =====================================================================
+   Inspector
+   ===================================================================== */
+.inspector-controls{display:flex;gap:6px;margin-bottom:10px}
+.inspector-controls button{flex:1;background:rgba(255,255,255,.06);color:#e2e8f0;
+  border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:6px;
+  font-family:inherit;font-size:11px;cursor:pointer;min-height:32px}
+.inspector-controls button:hover{background:rgba(255,255,255,.12)}
+.inspector-log{list-style:none;padding:0;margin:0;max-height:60vh;overflow-y:auto;
+  font-size:11px}
+.inspector-log li{padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.05);
+  font-family:inherit;word-break:break-word}
+.inspector-log .dir{font-weight:700;color:#f1d9cf;margin-right:6px}
+.inspector-log .badge{display:inline-block;font-size:9px;font-weight:700;
+  padding:1px 5px;border-radius:4px;margin-left:4px}
+.inspector-log .badge.con{background:#c9962b;color:#0b1220}
+.inspector-log .badge.end{background:#3a7d5c;color:#fff}
+.inspector-log .chars{color:#94a3b8;margin-left:6px}
+.inspector-log .chars.over{color:#ef4444;font-weight:700}
+.inspector-log .lat{color:#94a3b8;margin-left:6px}
+
+/* =====================================================================
+   Toasts
+   ===================================================================== */
+.toast-host{position:fixed;bottom:16px;right:16px;display:flex;
+  flex-direction:column;gap:6px;z-index:60}
+.toast{background:#121c33;border:1px solid rgba(255,255,255,.1);
+  border-radius:8px;padding:8px 12px;font-size:12px;color:#e2e8f0;
+  box-shadow:0 10px 30px rgba(0,0,0,.5)}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}

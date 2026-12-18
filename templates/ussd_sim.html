@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Argus USSD Simulator — Ghana-Net</title>
+<link rel="stylesheet" href="/static/ussd/phone.css">
+<meta name="x-sim-token" content="{{ sim_token }}">
+</head>
+<body data-demo="{{ '1' if demo_mode else '0' }}">
+
+<div class="sim-banner">SIMULATOR — DEMO DATA</div>
+
+<main class="sim-grid">
+
+  <!-- LEFT: Network & Gateway Inspector -->
+  <section class="panel inspector" aria-label="Network and gateway inspector">
+    <h2>Network &amp; Gateway Inspector</h2>
+    <div class="inspector-controls">
+      <button id="copyCurl" type="button">Copy as curl</button>
+      <button id="clearLog" type="button">Clear log</button>
+    </div>
+    <ol id="inspectorLog" class="inspector-log" aria-live="polite"></ol>
+  </section>
+
+  <!-- CENTRE: the phone -->
+  <section class="phone-wrap" aria-label="Simulated Argus feature phone">
+    <div class="phone" id="phone">
+
+      <!-- earpiece -->
+      <div class="phone-speaker" aria-hidden="true"></div>
+
+      <!-- LCD: full-colour panel -->
+      <div class="lcd" id="lcd" role="region" aria-live="polite" aria-label="Phone screen">
+        <div class="lcd-status">
+          <span id="lcdNetwork">ArgusNet</span>
+          <span class="lcd-status-right">
+            <span class="lcd-volte" aria-hidden="true">VoLTE</span>
+            <span class="lcd-signal" aria-hidden="true">▂▄▆</span>
+            <span class="lcd-battery" aria-hidden="true">▮</span>
+          </span>
+        </div>
+        <div class="lcd-body" id="lcdBody"></div>
+        <div class="lcd-softkeys">
+          <span id="lcdLeftLabel">Menu</span>
+          <span id="lcdRightLabel">Contacts</span>
+        </div>
+      </div>
+
+      <!-- brand plate -->
+      <div class="phone-plate" aria-hidden="true">
+        <span class="plate-word">Argus</span>
+      </div>
+
+      <!-- divider -->
+      <div class="phone-divider" aria-hidden="true"></div>
+
+      <!-- softkeys + big circular nav -->
+      <div class="phone-softrow">
+        <button class="key soft" id="softLeft"  aria-label="Left softkey">·</button>
+
+        <button class="key navcircle" id="navCircle" aria-label="Select">
+          <span class="navcircle-inner"></span>
+        </button>
+
+        <button class="key soft" id="softRight" aria-label="Right softkey">·</button>
+
+        <!-- hidden nav directions for keyboard / accessibility -->
+        <div class="phone-navdirs" aria-hidden="true">
+          <button class="key nav" data-nav="up"    aria-label="Navigate up"></button>
+          <button class="key nav" data-nav="down"  aria-label="Navigate down"></button>
+          <button class="key nav" data-nav="left"  aria-label="Navigate left"></button>
+          <button class="key nav" data-nav="right" aria-label="Navigate right"></button>
+          <button class="key nav" data-nav="ok"    aria-label="Select"></button>
+        </div>
+      </div>
+
+      <!-- call / end row -->
+      <div class="phone-callrow">
+        <button class="key call" id="callKey" aria-label="Call">✆</button>
+        <button class="key end"  id="endKey"  aria-label="End">✆</button>
+      </div>
+
+      <!-- numeric keypad -->
+      <div class="phone-keys" role="group" aria-label="Phone keypad">
+        <button class="key num" data-digit="1" aria-label="1">1<span>.,</span></button>
+        <button class="key num" data-digit="2" aria-label="2">2<span>ABC</span></button>
+        <button class="key num" data-digit="3" aria-label="3">3<span>DEF</span></button>
+        <button class="key num" data-digit="4" aria-label="4">4<span>GHI</span></button>
+        <button class="key num" data-digit="5" aria-label="5">5<span>JKL</span></button>
+        <button class="key num" data-digit="6" aria-label="6">6<span>MNO</span></button>
+        <button class="key num" data-digit="7" aria-label="7">7<span>PQRS</span></button>
+        <button class="key num" data-digit="8" aria-label="8">8<span>TUV</span></button>
+        <button class="key num" data-digit="9" aria-label="9">9<span>WXYZ</span></button>
+        <button class="key num" data-digit="*" aria-label="Star">*<span>★</span></button>
+        <button class="key num" data-digit="0" aria-label="0">0<span>⊕</span></button>
+        <button class="key num" data-digit="#" aria-label="Hash">#<span>⌗</span></button>
+      </div>
+
+      <!-- clear key row -->
+      <div class="phone-bottomrow">
+        <button class="key clear" id="clearKey" aria-label="Clear">C</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- RIGHT: SIM & Scenarios -->
+  <section class="panel sim" aria-label="SIM and scenarios">
+    <h2>SIM &amp; Scenarios</h2>
+
+    <label for="simPicker">SIM</label>
+    <select id="simPicker"></select>
+
+    <label class="toggle">
+      <input type="checkbox" id="showPins"> Show demo PINs
+    </label>
+    <div id="pinHint" class="pin-hint" hidden></div>
+
+    <div class="script">
+      <h3>Scenario 1</h3>
+      <p>Pick <strong>Ama Boateng</strong>. On the keypad type
+         <code>*442#</code> and press the green Call key. Then
+         <code>2</code>, <code>1234</code>, her account number,
+         <code>4800</code>, then <code>1</code> to confirm. Watch the
+         case appear in Argus.</p>
+
+      <h3>Scenario 2</h3>
+      <p>Pick <strong>Nana Yeboah</strong>, dial <code>*442#</code>,
+         then <code>2</code>, <code>1234</code>, her account,
+         <code>2500</code>, confirm.</p>
+
+      <h3>Scenario 3</h3>
+      <p>Pick <strong>Efua Owusu</strong>, dial <code>*442#</code>,
+         then <code>2</code>, <code>1234</code>, her account,
+         <code>999.99</code>, confirm. Her case lands in
+         <em>Needs triage</em> with no trail — as designed.</p>
+    </div>
+
+    <div id="latestCase" class="latest-case" hidden></div>
+  </section>
+</main>
+
+<div id="toastHost" class="toast-host" aria-live="polite"></div>
+
+<!-- Subscriber data for the SIM picker. Held in a <script type="application/json">
+     tag so that a name containing an apostrophe or angle bracket cannot break
+     HTML parsing. phone.js reads it with JSON.parse(...textContent). -->
+<script type="application/json" id="subscribersData">{{ subscribers_json|safe }}</script>
+
+<script src="/static/ussd/phone.js" defer></script>
+</body>
+</html>
